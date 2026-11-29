@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>AI Text to Speech Pro | AllToolZone</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f5f7fc;
+  color: #172033;
+}
+header {
+  background: white;
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.brand {
+  color: #6258e8;
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+main {
+  max-width: 1150px;
+  margin: 25px auto;
+  padding: 0 15px;
+}
+.hero {
+  background: linear-gradient(135deg,#eeedff,#ffffff);
+  border: 1px solid #e5e7eb;
+  border-radius: 22px;
+  padding: 35px 20px;
+  text-align: center;
+}
+h1 {
+  font-size: clamp(27px,5vw,42px);
+  margin: 12px 0;
+}
+p { line-height: 1.7; }
+.tag {
+  display: inline-block;
+  background: #e8e5ff;
+  color: #5146d4;
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.features span {
+  background: white;
+  border: 1px solid #e5e7eb;
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.tool {
+  margin-top: 24px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+}
+.btn {
+  background: #6258e8;
+  color: white;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+.framebox {
+  position: relative;
+  min-height: 850px;
+}
+iframe {
+  width: 100%;
+  height: 850px;
+  border: 0;
+  display: block;
+}
+#loader {
+  position: absolute;
+  inset: 0;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.spinner {
+  width: 45px;
+  height: 45px;
+  border: 5px solid #eeedff;
+  border-top-color: #6258e8;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.note {
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px;
+  margin-top: 20px;
+  border: 1px solid #e5e7eb;
+}
+footer {
+  background: #111a2d;
+  color: white;
+  padding: 25px;
+  text-align: center;
+  margin-top: 30px;
+}
+@media(max-width:600px) {
+  iframe { height: 1050px; }
+  .framebox { min-height: 1050px; }
+  .hero { padding: 25px 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<a class="brand" href="https://alltoolzone.com/">
+AllToolZone
+</a>
+</header>
+
+<main>
+<section class="hero">
+<span class="tag">V1 • Testing Edition</span>
+
+<h1>AI Text to Speech Pro</h1>
+
+<p>Convert your text into natural AI speech
+using the Indic Tiny TTS demo.</p>
+
+<div class="features">
+<span>🇧🇩 Bengali</span>
+<span>🇮🇳 Hindi</span>
+<span>🇬🇧 English</span>
+<span>Male & Female Voices</span>
+<span>Neural AI</span>
+</div>
+</section>
+
+<section class="tool">
+<div class="toolbar">
+<strong>AI Voice Studio</strong>
+<button class="btn" onclick="reloadTool()">
+Reload Studio
+</button>
+<a class="btn"
+href="https://huggingface.co/spaces/sulabhkatiyar/indic-tiny-tts"
+target="_blank" rel="noopener noreferrer">
+Open Original Demo
+</a>
+</div>
+
+<div class="framebox">
+<iframe id="voiceFrame"
+title="Indic Tiny TTS Voice Studio"
+allow="autoplay"
+src="https://sulabhkatiyar-indic-tiny-tts.static.hf.space">
+</iframe>
+
+<div id="loader">
+<div class="spinner"></div>
+<p>Loading AI Voice Studio...</p>
+</div>
+</div>
+</section>
+
+<section class="note">
+<h2>About This Tool</h2>
+<p>Choose a supported language and voice,
+enter your text and generate speech using
+the embedded AI voice studio.</p>
+
+<p>This experimental version uses an external
+Hugging Face Space. Availability and processing
+speed depend on that service.</p>
+
+<p>AI engine:
+<a href="https://huggingface.co/spaces/sulabhkatiyar/indic-tiny-tts"
+target="_blank" rel="noopener noreferrer">
+Indic Tiny TTS by sulabhkatiyar</a>.</p>
+</section>
+</main>
+
+<footer>
+AllToolZone • AI Text to Speech Pro V1
+</footer>
+
+<script>
+const frame = document.getElementById("voiceFrame");
+const loader = document.getElementById("loader");
+
+frame.addEventListener("load", () => {
+  loader.style.display = "none";
+});
+
+setTimeout(() => {
+  loader.style.display = "none";
+}, 15000);
+
+function reloadTool() {
+  loader.style.display = "flex";
+  frame.src = frame.src;
+  setTimeout(() => {
+    loader.style.display = "none";
+  }, 15000);
+}
+</script>
+
+</body>
+</html>
