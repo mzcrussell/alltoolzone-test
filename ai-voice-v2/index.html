@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI Text to Speech Pro V2 | AllToolZone</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#172033;font:16px/1.6 system-ui,sans-serif}
+header{background:white;padding:18px;border-bottom:1px solid #e6eaf0}
+header strong{color:#6258e8;font-size:24px}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+.card{background:white;border:1px solid #e6eaf0;border-radius:20px;padding:24px;margin-bottom:18px}
+.hero{text-align:center;background:linear-gradient(135deg,#fff,#eeedff)}
+h1{font-size:clamp(25px,5vw,38px);margin:8px 0}
+h2{font-size:19px}
+p{color:#667085}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+select,textarea,input[type=search]{width:100%;padding:13px;border:1px solid #d9ddeb;border-radius:10px;background:#fafbff;font:inherit;color:inherit}
+textarea{resize:vertical;min-height:170px}
+input[type=range]{width:100%;accent-color:#6258e8}
+button,.download{border:0;border-radius:12px;padding:14px 20px;background:#6258e8;color:white;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#edf0f8;color:#344054}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+progress{width:100%;height:14px;accent-color:#6258e8}
+audio{width:100%;margin:14px 0}
+.small{font-size:13px;color:#667085}
+.status{background:#f0efff;padding:14px;border-radius:12px;margin-top:18px;overflow-wrap:anywhere}
+footer{text-align:center;padding:24px;color:#667085;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><strong>AllToolZone</strong></header>
+<main>
+<section class="card hero">
+<h1>AI Text to Speech Pro</h1>
+<p>12 languages · 24 AI voices · WAV audio</p>
+<span class="small">V2 Browser Engine — Experimental</span>
+</section>
+<section class="card">
+<label for="search">Find a language</label>
+<input id="search" type="search" placeholder="Search languages...">
+<div class="grid">
+<div>
+<label for="language">Language</label>
+<select id="language"></select>
+</div>
+<div>
+<label for="voice">AI Voice</label>
+<select id="voice">
+<option value="female">Female Voice</option>
+<option value="male">Male Voice</option>
+</select>
+</div>
+</div>
+<label for="text">Enter your text</label>
+<textarea id="text" maxlength="1000" placeholder="Type or paste your text here..."></textarea>
+<div class="small" id="count">0 / 1000</div>
+<label for="speed">Voice speed: <span id="rate">1.0</span>×</label>
+<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1">
+<div class="actions">
+<button id="generate">Generate AI Voice</button>
+<button id="stop" class="secondary" disabled>Stop</button>
+<button id="clear" class="secondary">Clear</button>
+</div>
+<div class="status" role="status" id="status">Select a language and enter text to begin.</div>
+<progress id="progress" max="100" hidden></progress>
+<p class="small">The first voice may require approximately 120 MB of runtime and model downloads. Models are cached when supported. Speech is generated on your device.</p>
+</section>
+<section class="card" id="result" hidden>
+<h2>Your AI Voice</h2>
+<audio id="audio" controls></audio>
+<p id="info" class="small"></p>
+<a id="download" class="download" download="alltoolzone-voice.wav">Download WAV</a>
+</section>
+</main>
+<footer>
+AllToolZone · Based on
+<a href="https://huggingface.co/spaces/sulabhkatiyar/indic-tiny-tts">Indic Tiny TTS by Sulabh Katiyar</a>
+· <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+· Modified interface and browser-only integration
+</footer>
+<script src="./static/device.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dev=window.TTSDevice;
+const languages=[
+["bn","Bengali — বাংলা"],
+["en","English"],
+["hi","Hindi — हिन्दी"],
+["ar-placeholder",""],
+["as","Assamese — অসমীয়া"],
+["mr","Marathi — मराठी"],
+["gu","Gujarati — ગુજરાતી"],
+["pa","Punjabi — ਪੰਜਾਬੀ"],
+["or","Odia — ଓଡ଼ିଆ"],
+["ta","Tamil — தமிழ்"],
+["te","Telugu — తెలుగు"],
+["kn","Kannada — ಕನ್ನಡ"],
+["ml","Malayalam — മലയാളം"]
+].filter(x=>x[1]);
+let controller=null;
+let audioUrl=null;
+
+function renderLanguages(){
+ const previous=$("language").value||"bn";
+ const q=$("search").value.toLowerCase();
+ $("language").replaceChildren();
+ for(const [code,name] of languages){
+  if(!name.toLowerCase().includes(q)&&!code.includes(q))continue;
+  const option=document.createElement("option");
+  option.value=code;
+  option.textContent=name;
+  $("language").append(option);
+ }
+ if([...$("language").options].some(o=>o.value===previous)){
+  $("language").value=previous;
+ }
+}
+renderLanguages();
+$("search").oninput=renderLanguages;
+$("text").oninput=()=>{
+ $("count").textContent=$("text").value.length+" / 1000";
+};
+$("speed").oninput=()=>{
+ $("rate").textContent=Number($("speed").value).toFixed(1);
+};
+$("clear").onclick=()=>{
+ $("text").value="";
+ $("text").oninput();
+};
+function status(message){
+ $("status").textContent=message;
+}
+function busy(on){
+ for(const id of ["generate","language","voice","text","speed","search","clear"]){
+  $(id).disabled=on;
+ }
+ $("stop").disabled=!on;
+}
+function releaseAudio(){
+ $("audio").pause();
+ $("audio").removeAttribute("src");
+ $("audio").load();
+ if(audioUrl)URL.revokeObjectURL(audioUrl);
+ audioUrl=null;
+ $("result").hidden=true;
+}
+if(dev){
+ dev.onChange(d=>{
+  if(!controller)return;
+  if(d.phase==="loading"){
+   $("progress").hidden=false;
+   if(d.total>0){
+    const pct=Math.min(100,Math.round(d.done/d.total*100));
+    $("progress").value=pct;
+    status("Loading AI engine and voice models: "+pct+"%");
+   }else{
+    $("progress").removeAttribute("value");
+    status("Preparing AI engine...");
+   }
+  }
+ });
+}
+async function waitReady(lang,signal){
+ const start=Date.now();
+ while(!dev.ready(lang)){
+  if(signal.aborted)throw new DOMException("Stopped","AbortError");
+  if(dev.state.failed||dev.state.phase==="off"){
+   throw new Error("AI engine could not start on this device.");
+  }
+  if(dev.state.phase==="ready"&&!dev.ready(lang)){
+   throw new Error("Voice model could not load. Reload the page and try again.");
+  }
+  if(Date.now()-start>600000){
+   throw new Error("Model loading timed out. Please try again.");
+  }
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+}
+$("generate").onclick=async()=>{
+ const text=$("text").value.trim();
+ const lang=$("language").value;
+ if(!text||!lang){
+  status("Please select a language and enter text.");
+  return;
+ }
+ if(!dev){
+  status("AI engine script is missing.");
+  return;
+ }
+ controller=new AbortController();
+ const signal=controller.signal;
+ busy(true);
+ releaseAudio();
+ $("progress").hidden=false;
+ $("progress").removeAttribute("value");
+ status("Preparing AI voice...");
+ try{
+  await dev.start(lang);
+  dev.select(lang);
+  await waitReady(lang,signal);
+  if(signal.aborted)throw new DOMException("Stopped","AbortError");
+  $("progress").removeAttribute("value");
+  status("Generating AI voice on your device...");
+  const result=await dev.speak({
+   lang:lang,
+   text:text,
+   voice:$("voice").value,
+   speed:Number($("speed").value)
+  },signal,(index,total)=>{
+   status("Generating speech: "+index+" / "+total);
+   $("progress").value=index/total*100;
+  });
+  if(signal.aborted)return;
+  audioUrl=URL.createObjectURL(result.blob);
+  $("audio").src=audioUrl;
+  $("download").href=audioUrl;
+  $("download").download="alltoolzone-"+lang+"-"+$("voice").value+".wav";
+  $("info").textContent="Audio: "+result.seconds.toFixed(1)+" seconds · Processing: "+(result.ms/1000).toFixed(1)+" seconds";
+  $("result").hidden=false;
+  status("AI voice generated successfully on your device.");
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(e){
+  status(signal.aborted?"Processing stopped.":("Error: "+e.message));
+ }finally{
+  controller=null;
+  busy(false);
+  $("progress").hidden=true;
+ }
+};
+$("stop").onclick=()=>{
+ if(controller){
+  controller.abort();
+  status("Stopping...");
+ }
+};
+</script>
+</body>
+</html>
