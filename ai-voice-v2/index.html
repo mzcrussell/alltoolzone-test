@@ -497,5 +497,284 @@ draw();
 })();
 </script>
 <!-- End AllToolZone V2.1 Upgrade -->
+
+<!-- AllToolZone V2.2 MP3 Upgrade -->
+
+<style>
+#az22-box{
+ margin-top:20px;
+ padding:18px;
+ background:#f7f7ff;
+ border:1px solid #e0def5;
+ border-radius:16px;
+}
+#az22-box h3{
+ margin:0 0 12px;
+ font-size:18px;
+}
+#az22-quality{
+ width:100%;
+ margin-bottom:12px;
+}
+#az22-download{
+ width:100%;
+ margin-top:10px;
+}
+#az22-progress{
+ margin-top:14px;
+}
+#az22-status{
+ font-size:13px;
+ color:#667085;
+ margin-top:10px;
+ overflow-wrap:anywhere;
+}
+#az22-size{
+ font-size:13px;
+ color:#16834a;
+ margin-top:8px;
+}
+</style>
+
+<script src="./static/lame.min.js"></script>
+
+<script>
+(function(){
+"use strict";
+
+const get=id=>document.getElementById(id);
+const result=get("result");
+const audio=get("audio");
+const wav=get("download");
+const generate=get("generate");
+
+if(!result||!audio||!wav||!generate)return;
+if(get("az22-box"))return;
+
+document.title="AI Text to Speech Pro V2.2 | AllToolZone";
+
+const version=get("az21-version");
+if(version){
+ version.textContent="V2.2 MP3 Edition";
+}
+
+const hero=document.querySelector(".hero p");
+if(hero){
+ hero.textContent="12 languages · 24 AI voices · WAV & MP3";
+}
+
+const box=document.createElement("div");
+box.id="az22-box";
+
+box.innerHTML=`
+ <h3>Download MP3 Audio</h3>
+ <label for="az22-quality">MP3 Quality</label>
+ <select id="az22-quality">
+  <option value="64">64 kbps — Small Size</option>
+  <option value="96">96 kbps — Standard Quality</option>
+  <option value="128" selected>128 kbps — High Quality</option>
+ </select>
+ <button type="button" id="az22-download">
+  Convert & Download MP3
+ </button>
+ <progress id="az22-progress" max="100" hidden></progress>
+ <div id="az22-status" role="status">
+  Convert your generated voice to MP3.
+ </div>
+ <div id="az22-size"></div>
+`;
+
+wav.after(box);
+
+const button=get("az22-download");
+const quality=get("az22-quality");
+const progress=get("az22-progress");
+const message=get("az22-status");
+const size=get("az22-size");
+
+let converting=false;
+
+function fileSize(bytes){
+ if(bytes>=1048576){
+  return (bytes/1048576).toFixed(2)+" MB";
+ }
+ return (bytes/1024).toFixed(1)+" KB";
+}
+
+function toPCM16(input){
+ const output=new Int16Array(input.length);
+ for(let i=0;i<input.length;i++){
+  const s=Math.max(-1,Math.min(1,input[i]));
+  output[i]=s<0?s*32768:s*32767;
+ }
+ return output;
+}
+
+function yieldUI(){
+ return new Promise(resolve=>setTimeout(resolve,0));
+}
+
+button.onclick=async function(){
+
+ if(converting||generate.disabled)return;
+
+ if(!window.lamejs||!window.lamejs.Mp3Encoder){
+  message.textContent="MP3 encoder is missing. WAV download is still available.";
+  return;
+ }
+
+ const source=wav.href;
+ if(!source||!source.startsWith("blob:")){
+  message.textContent="Please generate AI voice first.";
+  return;
+ }
+
+ converting=true;
+ button.disabled=true;
+ quality.disabled=true;
+ generate.disabled=true;
+ progress.hidden=false;
+ progress.value=0;
+ size.textContent="";
+ message.textContent="Preparing audio for MP3 conversion...";
+
+ let context=null;
+
+ try{
+
+  const response=await fetch(source);
+  if(!response.ok)throw new Error("Audio could not be loaded.");
+
+  const wavBlob=await response.blob();
+  const buffer=await wavBlob.arrayBuffer();
+
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error("Audio conversion is not supported.");
+
+  context=new AC();
+
+  const decoded=await context.decodeAudioData(buffer);
+
+  const sampleRate=24000;
+
+  const offline=new OfflineAudioContext(
+   1,
+   Math.ceil(decoded.duration*sampleRate),
+   sampleRate
+  );
+
+  const node=offline.createBufferSource();
+  node.buffer=decoded;
+  node.connect(offline.destination);
+  node.start();
+
+  const rendered=await offline.startRendering();
+
+  const pcm=toPCM16(rendered.getChannelData(0));
+
+  const bitrate=Number(quality.value);
+
+  const encoder=new window.lamejs.Mp3Encoder(
+   1,
+   sampleRate,
+   bitrate
+  );
+
+  const chunks=[];
+  const blockSize=1152;
+  let blocks=0;
+
+  message.textContent="Converting audio to MP3...";
+
+  for(let i=0;i<pcm.length;i+=blockSize){
+
+   const part=pcm.subarray(i,i+blockSize);
+   const encoded=encoder.encodeBuffer(part);
+
+   if(encoded.length){
+    chunks.push(new Int8Array(encoded));
+   }
+
+   blocks++;
+
+   if(blocks%32===0){
+    progress.value=Math.min(
+     99,
+     Math.round(i/pcm.length*100)
+    );
+
+    message.textContent=
+     "Converting audio: "+progress.value+"%";
+
+    await yieldUI();
+   }
+  }
+
+  const final=encoder.flush();
+
+  if(final.length){
+   chunks.push(new Int8Array(final));
+  }
+
+  const mp3=new Blob(chunks,{type:"audio/mpeg"});
+
+  if(!mp3.size){
+   throw new Error("MP3 output is empty.");
+  }
+
+  const url=URL.createObjectURL(mp3);
+
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=(wav.download||"alltoolzone-voice.wav")
+   .replace(/\.wav$/i,"")+"-"+bitrate+"kbps.mp3";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+  progress.value=100;
+
+  message.textContent="MP3 conversion completed.";
+
+  size.textContent=
+   "WAV: "+fileSize(wavBlob.size)+
+   " | MP3: "+fileSize(mp3.size)+
+   " | "+bitrate+" kbps";
+
+ }catch(error){
+
+  message.textContent=
+   "MP3 conversion failed: "+error.message+
+   ". You can still download WAV.";
+
+ }finally{
+
+  if(context){
+   try{await context.close();}catch(e){}
+  }
+
+  converting=false;
+  button.disabled=false;
+  quality.disabled=false;
+  generate.disabled=false;
+  progress.hidden=true;
+ }
+
+};
+
+generate.addEventListener("click",()=>{
+ if(!converting){
+  size.textContent="";
+  message.textContent="Convert your generated voice to MP3.";
+ }
+});
+
+})();
+</script>
+
+<!-- End AllToolZone V2.2 MP3 Upgrade -->
 </body>
 </html>
