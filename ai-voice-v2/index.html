@@ -243,5 +243,259 @@ $("stop").onclick=()=>{
  }
 };
 </script>
+
+<!-- AllToolZone AI TTS V2.1 Upgrade -->
+<style>
+#az21-loader{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ height:65px;
+ margin-top:12px;
+ background:linear-gradient(135deg,#eeedff,#e8f6ff);
+ border-radius:14px;
+}
+#az21-loader span{
+ width:7px;
+ height:28px;
+ border-radius:10px;
+ background:linear-gradient(#6258e8,#a855f7);
+ animation:az21pulse 1s ease-in-out infinite alternate;
+}
+@keyframes az21pulse{
+ from{transform:scaleY(.3);opacity:.5}
+ to{transform:scaleY(1.7);opacity:1}
+}
+#az21-wave{
+ width:100%;
+ height:100px;
+ background:#111827;
+ border-radius:14px;
+ display:block;
+ margin:14px 0;
+}
+#az21-detect{
+ margin-top:10px;
+ font-size:14px;
+ padding:9px 15px;
+}
+#az21-version{
+ display:inline-block;
+ background:#e8f7ef;
+ color:#16834a;
+ padding:5px 13px;
+ border-radius:30px;
+ font-size:12px;
+ font-weight:700;
+}
+@media(prefers-reduced-motion:reduce){
+ #az21-loader span{animation:none}
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+
+const get=id=>document.getElementById(id);
+const text=get("text");
+const language=get("language");
+const generate=get("generate");
+const audio=get("audio");
+const result=get("result");
+const status=get("status");
+
+if(!text||!language||!generate||!audio||!result||!status)return;
+if(get("az21-wave"))return;
+
+document.title="AI Text to Speech Pro V2.1 | AllToolZone";
+
+// Version label
+const hero=document.querySelector(".hero");
+if(hero){
+ const old=hero.querySelector(".small");
+ if(old)old.textContent="Browser AI Engine";
+ const version=document.createElement("div");
+ version.id="az21-version";
+ version.textContent="V2.1 Enhanced Edition";
+ hero.appendChild(version);
+}
+
+// Animated processing loader
+const loader=document.createElement("div");
+loader.id="az21-loader";
+loader.hidden=true;
+loader.setAttribute("aria-hidden","true");
+
+for(let i=0;i<15;i++){
+ const bar=document.createElement("span");
+ bar.style.animationDelay=(i*0.075)+"s";
+ loader.appendChild(bar);
+}
+status.after(loader);
+
+const observer=new MutationObserver(()=>{
+ loader.hidden=!generate.disabled;
+});
+observer.observe(generate,{
+ attributes:true,
+ attributeFilter:["disabled"]
+});
+
+// Language detection
+const detect=document.createElement("button");
+detect.id="az21-detect";
+detect.type="button";
+detect.className="secondary";
+detect.textContent="Detect Language";
+text.after(detect);
+
+const scripts=[
+ ["bn",/[\u0980-\u09FF]/g],
+ ["hi",/[\u0900-\u097F]/g],
+ ["ta",/[\u0B80-\u0BFF]/g],
+ ["te",/[\u0C00-\u0C7F]/g],
+ ["gu",/[\u0A80-\u0AFF]/g],
+ ["pa",/[\u0A00-\u0A7F]/g],
+ ["or",/[\u0B00-\u0B7F]/g],
+ ["kn",/[\u0C80-\u0CFF]/g],
+ ["ml",/[\u0D00-\u0D7F]/g],
+ ["en",/[A-Za-z]/g]
+];
+
+detect.onclick=function(){
+ if(generate.disabled)return;
+ const value=text.value.trim();
+
+ if(!value){
+  status.textContent="Enter text before detecting language.";
+  return;
+ }
+
+ const scores=scripts.map(([code,re])=>({
+  code,
+  count:(value.match(re)||[]).length
+ })).sort((a,b)=>b.count-a.count);
+
+ if(!scores[0].count){
+  status.textContent="Language not recognized. Please select manually.";
+  return;
+ }
+
+ let code=scores[0].code;
+
+ if(code==="bn"&&/[\u09F0\u09F1]/.test(value)){
+  code="as";
+ }
+
+ const search=get("search");
+ if(search){
+  search.value="";
+  search.dispatchEvent(new Event("input"));
+ }
+
+ language.value=code;
+ language.dispatchEvent(new Event("change"));
+
+ const name=language.selectedOptions[0]?.textContent||code;
+ status.textContent="Suggested language: "+name+
+ ". Please confirm before generating.";
+};
+
+// Real audio waveform
+const canvas=document.createElement("canvas");
+canvas.id="az21-wave";
+canvas.setAttribute("aria-label","Audio waveform");
+audio.before(canvas);
+
+const ctx=canvas.getContext("2d");
+let audioContext=null;
+let analyser=null;
+let source=null;
+let frame=0;
+let samples=null;
+
+function draw(){
+ const w=canvas.clientWidth||300;
+ const h=100;
+ const dpr=window.devicePixelRatio||1;
+
+ if(canvas.width!==Math.round(w*dpr)||
+ canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+ }
+
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle="#111827";
+ ctx.fillRect(0,0,w,h);
+
+ const gradient=ctx.createLinearGradient(0,0,w,h);
+ gradient.addColorStop(0,"#818cf8");
+ gradient.addColorStop(.5,"#c084fc");
+ gradient.addColorStop(1,"#38bdf8");
+ ctx.strokeStyle=gradient;
+ ctx.lineWidth=2;
+ ctx.beginPath();
+
+ if(analyser&&samples&&!audio.paused){
+  analyser.getByteTimeDomainData(samples);
+  for(let i=0;i<samples.length;i++){
+   const x=i*w/(samples.length-1);
+   const y=samples[i]/128*h/2;
+   if(i===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
+  }
+ }else{
+  ctx.moveTo(0,h/2);
+  ctx.lineTo(w,h/2);
+ }
+
+ ctx.stroke();
+}
+
+function animate(){
+ draw();
+ if(!audio.paused&&!audio.ended){
+  frame=requestAnimationFrame(animate);
+ }
+}
+
+audio.addEventListener("play",async()=>{
+ cancelAnimationFrame(frame);
+ try{
+  if(!audioContext){
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   audioContext=new AC();
+   analyser=audioContext.createAnalyser();
+   analyser.fftSize=1024;
+   samples=new Uint8Array(analyser.fftSize);
+   source=audioContext.createMediaElementSource(audio);
+   source.connect(analyser);
+   analyser.connect(audioContext.destination);
+  }
+  await audioContext.resume();
+  animate();
+ }catch(e){
+  console.warn("Waveform unavailable",e);
+ }
+});
+
+function stopWave(){
+ cancelAnimationFrame(frame);
+ draw();
+}
+
+audio.addEventListener("pause",stopWave);
+audio.addEventListener("ended",stopWave);
+audio.addEventListener("loadedmetadata",draw);
+window.addEventListener("resize",draw);
+
+draw();
+})();
+</script>
+<!-- End AllToolZone V2.1 Upgrade -->
 </body>
 </html>
