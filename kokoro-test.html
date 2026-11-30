@@ -89,11 +89,70 @@ First use requires model downloads.
 
 <script type="module">
 const $ = id => document.getElementById(id);
-let tts = null;
-let audioUrl = null;
 
-$("generate").onclick = async () => {
+let worker = null;
+let audioUrl = null;
+let timeout = null;
+
+function finish() {
+  clearTimeout(timeout);
+  $("generate").disabled = false;
+  $("loader").hidden = true;
+}
+
+function resetWorker() {
+  if (worker) worker.terminate();
+  worker = null;
+}
+
+function createWorker() {
+  const w = new Worker("./kokoro-worker.js", {
+    type: "module"
+  });
+
+  w.onmessage = ({ data }) => {
+    if (data.type === "status") {
+      $("status").textContent = data.message;
+    }
+
+    if (data.type === "success") {
+      audioUrl = URL.createObjectURL(data.blob);
+      $("audio").src = audioUrl;
+      $("download").href = audioUrl;
+      $("result").hidden = false;
+
+      $("status").textContent =
+        "Success! Processing: " + data.processing +
+        " seconds. Total: " + data.total +
+        " seconds.";
+
+      finish();
+    }
+
+    if (data.type === "error") {
+      $("status").textContent =
+        "Error: " + data.message;
+
+      resetWorker();
+      finish();
+    }
+  };
+
+  w.onerror = event => {
+    $("status").textContent =
+      "Worker error: " +
+      (event.message || "Please try again.");
+
+    resetWorker();
+    finish();
+  };
+
+  return w;
+}
+
+$("generate").onclick = () => {
   const text = $("text").value.trim();
+
   if (!text) {
     $("status").textContent = "Please enter some text.";
     return;
@@ -104,59 +163,37 @@ $("generate").onclick = async () => {
   $("result").hidden = true;
 
   $("audio").pause();
+  $("audio").removeAttribute("src");
+  $("audio").load();
+
   if (audioUrl) {
     URL.revokeObjectURL(audioUrl);
     audioUrl = null;
   }
 
-  const totalStart = performance.now();
+  $("status").textContent = "Preparing AI Engine...";
 
   try {
-    if (!tts) {
-      $("status").textContent = "Loading Kokoro AI Engine...";
+    if (!worker) worker = createWorker();
 
-      const { KokoroTTS } = await import(
-        "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js"
-      );
+    timeout = setTimeout(() => {
+      resetWorker();
+      $("status").textContent =
+        "Processing timed out. Please try again.";
+      finish();
+    }, 600000);
 
-      tts = await KokoroTTS.from_pretrained(
-        "onnx-community/Kokoro-82M-v1.0-ONNX",
-        {
-          dtype: "q8",
-          device: "wasm"
-        }
-      );
-    }
-
-    $("status").textContent = "Generating AI voice...";
-    const start = performance.now();
-
-    const speech = await tts.generate(text, {
-      voice: $("voice").value,
-      speed: 1
+    worker.postMessage({
+      text,
+      voice: $("voice").value
     });
-
-    const blob = speech.toBlob();
-    audioUrl = URL.createObjectURL(blob);
-
-    $("audio").src = audioUrl;
-    $("download").href = audioUrl;
-    $("result").hidden = false;
-
-    const processing = ((performance.now()-start)/1000).toFixed(1);
-    const total = ((performance.now()-totalStart)/1000).toFixed(1);
-
-    $("status").textContent =
-      "Success! Processing: " + processing +
-      " seconds. Total: " + total + " seconds.";
 
   } catch (error) {
     $("status").textContent =
-      "Error: " + (error.message || String(error));
-    console.error(error);
-  } finally {
-    $("generate").disabled = false;
-    $("loader").hidden = true;
+      "Error: " + error.message;
+
+    resetWorker();
+    finish();
   }
 };
 </script>
