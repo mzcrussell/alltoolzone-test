@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AllToolZone V3 - Kokoro AI Test</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:24px;
+  background:#f5f7fb;color:#172033;
+  font-family:system-ui,sans-serif;
+}
+main{
+  max-width:780px;margin:30px auto;
+  padding:28px;background:white;
+  border-radius:22px;
+  box-shadow:0 10px 40px #18204412;
+}
+.brand{color:#6258e8;font-weight:800}
+h1{font-size:clamp(24px,5vw,36px)}
+textarea,select,button{
+  width:100%;padding:14px;
+  margin:10px 0;border-radius:12px;
+  border:1px solid #dce1ea;
+  font:inherit;
+}
+textarea{min-height:150px;resize:vertical}
+button{
+  background:#6258e8;color:white;
+  border:0;font-weight:700;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:wait}
+#status{padding:15px;background:#f1f2ff;border-radius:12px;overflow-wrap:anywhere}
+audio{width:100%;margin:20px 0}
+a{color:#6258e8;font-weight:bold}
+.loader{
+  height:7px;background:#e8e6ff;
+  border-radius:10px;overflow:hidden;
+}
+.loader:after{
+  content:"";display:block;height:100%;
+  width:35%;background:#6258e8;
+  animation:scan 1s infinite alternate;
+}
+@keyframes scan{
+  from{transform:translateX(0)}
+  to{transform:translateX(185%)}
+}
+[hidden]{display:none!important}
+small{color:#667085}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">AllToolZone</div>
+<h1>International AI Voice</h1>
+<p>Kokoro Engine - V3 Experimental Test</p>
+
+<label for="voice">AI Voice</label>
+<select id="voice">
+  <option value="af_heart">American English - Female</option>
+  <option value="am_michael">American English - Male</option>
+  <option value="bf_emma">British English - Female</option>
+  <option value="bm_george">British English - Male</option>
+</select>
+
+<label for="text">Text to Speech</label>
+<textarea id="text" maxlength="500">Welcome to AllToolZone. Create natural AI voices directly on your device, without a paid API.</textarea>
+
+<button id="generate">Generate AI Voice</button>
+<div class="loader" id="loader" hidden></div>
+<p id="status" role="status">Ready to test Kokoro AI.</p>
+
+<section id="result" hidden>
+<audio id="audio" controls></audio>
+<a id="download" download="alltoolzone-kokoro.wav">Download WAV Audio</a>
+</section>
+
+<hr>
+<small>
+Experimental browser-based AI synthesis.
+Powered by Kokoro 82M and Transformers.js.
+First use requires model downloads.
+</small>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+let tts = null;
+let audioUrl = null;
+
+$("generate").onclick = async () => {
+  const text = $("text").value.trim();
+  if (!text) {
+    $("status").textContent = "Please enter some text.";
+    return;
+  }
+
+  $("generate").disabled = true;
+  $("loader").hidden = false;
+  $("result").hidden = true;
+
+  $("audio").pause();
+  if (audioUrl) {
+    URL.revokeObjectURL(audioUrl);
+    audioUrl = null;
+  }
+
+  const totalStart = performance.now();
+
+  try {
+    if (!tts) {
+      $("status").textContent = "Loading Kokoro AI Engine...";
+
+      const { KokoroTTS } = await import(
+        "https://esm.sh/kokoro-js@1.2.1"
+      );
+
+      tts = await KokoroTTS.from_pretrained(
+        "onnx-community/Kokoro-82M-v1.0-ONNX",
+        {
+          dtype: "q8",
+          device: "wasm"
+        }
+      );
+    }
+
+    $("status").textContent = "Generating AI voice...";
+    const start = performance.now();
+
+    const speech = await tts.generate(text, {
+      voice: $("voice").value,
+      speed: 1
+    });
+
+    const blob = speech.toBlob();
+    audioUrl = URL.createObjectURL(blob);
+
+    $("audio").src = audioUrl;
+    $("download").href = audioUrl;
+    $("result").hidden = false;
+
+    const processing = ((performance.now()-start)/1000).toFixed(1);
+    const total = ((performance.now()-totalStart)/1000).toFixed(1);
+
+    $("status").textContent =
+      "Success! Processing: " + processing +
+      " seconds. Total: " + total + " seconds.";
+
+  } catch (error) {
+    $("status").textContent =
+      "Error: " + (error.message || String(error));
+    console.error(error);
+  } finally {
+    $("generate").disabled = false;
+    $("loader").hidden = true;
+  }
+};
+</script>
+</body>
+</html>
