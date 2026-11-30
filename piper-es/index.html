@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AllToolZone - Spanish AI Voice Test</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f5f7fb;color:#172033;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:white;padding:22px;
+ text-align:center;color:#6258e8;
+ font-size:25px;font-weight:bold;
+}
+main{max-width:850px;margin:30px auto;padding:16px}
+.card{
+ background:white;border:1px solid #e6eaf0;
+ border-radius:20px;padding:26px;
+ margin-bottom:20px;
+}
+.hero{
+ text-align:center;
+ background:linear-gradient(135deg,#fff,#eeedff);
+}
+h1{font-size:30px}
+textarea{
+ width:100%;min-height:150px;padding:15px;
+ font-size:17px;border:1px solid #ccd2df;
+ border-radius:12px;resize:vertical;
+}
+label{display:block;margin:16px 0 10px;font-weight:bold}
+button,.download{
+ display:inline-block;background:#6258e8;
+ color:white;border:0;padding:14px 22px;
+ border-radius:10px;font-size:16px;
+ cursor:pointer;text-decoration:none;
+}
+button:disabled{opacity:.5;cursor:wait}
+input[type=range]{width:100%}
+audio{width:100%;margin:15px 0}
+#status{
+ padding:14px;background:#f2f5f9;
+ border-radius:10px;overflow-wrap:anywhere;
+}
+.loader{
+ width:35px;height:35px;margin:20px auto;
+ border:4px solid #ddd;
+ border-top-color:#6258e8;
+ border-radius:50%;
+ animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+footer{text-align:center;padding:20px;color:#667085}
+</style>
+</head>
+<body>
+<header>AllToolZone</header>
+<main>
+<section class="card hero">
+<h1>Spanish AI Voice Generator</h1>
+<p>Piper AI Engine - Experimental Edition</p>
+<p>Browser-based Spanish text to speech</p>
+</section>
+
+<section class="card">
+<label for="text">Spanish Text</label>
+<textarea id="text" maxlength="500">Bienvenido a AllToolZone. La inteligencia artificial está disponible para todos.</textarea>
+
+<label>Voice: Spanish - Male (Carlfm)</label>
+
+<label for="speed">Speed: <span id="rate">1.0</span>x</label>
+<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1">
+
+<button id="generate" disabled>Generate AI Voice</button>
+
+<div id="loader" class="loader"></div>
+<p id="status">Loading Piper AI Engine...</p>
+</section>
+
+<section class="card" id="result" hidden>
+<h2>Your AI Audio</h2>
+<audio id="audio" controls></audio>
+<p id="info"></p>
+<a id="download" class="download" download="alltoolzone-spanish.wav">Download WAV</a>
+</section>
+</main>
+
+<footer>AllToolZone - Piper / Sherpa-ONNX Experimental Test</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let worker = null;
+let audioUrl = null;
+let ready = false;
+let timer = null;
+
+document.title = "AllToolZone - Piper V3.4";
+
+document.querySelector(".hero p").textContent =
+    "Piper AI Engine - V3.4 Web Worker Edition";
+
+$("speed").oninput = () => {
+    $("rate").textContent =
+        Number($("speed").value).toFixed(1);
+};
+
+function makeWav(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+
+    function str(offset, value) {
+        for (let i = 0; i < value.length; i++) {
+            view.setUint8(offset + i, value.charCodeAt(i));
+        }
+    }
+
+    str(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    str(8, "WAVE");
+    str(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    str(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+
+    for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(
+            44 + i * 2,
+            s < 0 ? s * 32768 : s * 32767,
+            true
+        );
+    }
+
+    return new Blob([buffer], { type: "audio/wav" });
+}
+
+function finish() {
+    clearTimeout(timer);
+    $("loader").hidden = true;
+    $("generate").disabled = false;
+    $("generate").textContent =
+        ready ? "Generate AI Voice" : "Retry AI Engine";
+}
+
+function fail(message, reset = false) {
+    if (reset) {
+        if (worker) worker.terminate();
+        worker = null;
+        ready = false;
+    }
+
+    $("status").textContent = "Error: " + message;
+    finish();
+}
+
+function startTimeout() {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+        fail("AI Engine timed out. Please retry.", true);
+    }, 600000);
+}
+
+function startEngine() {
+    if (worker) worker.terminate();
+
+    ready = false;
+    $("generate").disabled = true;
+    $("loader").hidden = false;
+    $("status").textContent = "Loading Piper AI Engine...";
+
+    try {
+        worker = new Worker("./piper-worker.js");
+
+        worker.onmessage = event => {
+            const data = event.data;
+
+            if (data.type === "status") {
+                $("status").textContent = data.message;
+            }
+
+            if (data.type === "ready") {
+                ready = true;
+                $("status").textContent =
+                    "Spanish AI Engine is ready!";
+                finish();
+            }
+
+            if (data.type === "error") {
+                fail(data.message, !data.ready);
+            }
+
+            if (data.type === "success") {
+                try {
+                    const blob = makeWav(
+                        data.samples,
+                        data.sampleRate
+                    );
+
+                    $("audio").pause();
+
+                    if (audioUrl) {
+                        URL.revokeObjectURL(audioUrl);
+                    }
+
+                    audioUrl = URL.createObjectURL(blob);
+
+                    $("audio").src = audioUrl;
+                    $("download").href = audioUrl;
+
+                    const duration =
+                        data.samples.length / data.sampleRate;
+
+                    $("info").textContent =
+                        "Audio: " + duration.toFixed(2) +
+                        " seconds | Processing: " +
+                        data.elapsed.toFixed(2) + " seconds";
+
+                    $("result").hidden = false;
+
+                    $("status").textContent =
+                        "AI voice generated successfully!";
+
+                    $("result").scrollIntoView({
+                        behavior: "smooth"
+                    });
+
+                    finish();
+
+                } catch (e) {
+                    fail(e.message);
+                }
+            }
+        };
+
+        worker.onerror = event => {
+            fail(event.message || "Worker failed to load", true);
+        };
+
+        worker.onmessageerror = () => {
+            fail("Worker communication failed", true);
+        };
+
+        startTimeout();
+
+    } catch (e) {
+        fail(e.message, true);
+    }
+}
+
+$("generate").onclick = () => {
+    if (!ready || !worker) {
+        startEngine();
+        return;
+    }
+
+    const text = $("text").value.trim();
+
+    if (!text) {
+        $("status").textContent = "Please enter Spanish text.";
+        return;
+    }
+
+    $("audio").pause();
+    $("result").hidden = true;
+    $("generate").disabled = true;
+    $("loader").hidden = false;
+
+    $("status").textContent =
+        "Generating Spanish AI voice...";
+
+    startTimeout();
+
+    try {
+        worker.postMessage({
+            type: "generate",
+            text: text,
+            speed: Number($("speed").value)
+        });
+    } catch (e) {
+        fail(e.message, true);
+    }
+};
+
+startEngine();
+</script>
+
+</body>
+</html>
