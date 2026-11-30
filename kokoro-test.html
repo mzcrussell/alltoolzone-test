@@ -116,7 +116,7 @@ $("generate").onclick = async () => {
       $("status").textContent = "Loading Kokoro AI Engine...";
 
       const { KokoroTTS } = await import(
-        "https://esm.sh/kokoro-js@1.2.1"
+        "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js"
       );
 
       tts = await KokoroTTS.from_pretrained(
