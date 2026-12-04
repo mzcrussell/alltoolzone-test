@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en">s
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -735,7 +734,7 @@ if (engine !== "indic" && dev &&
 const r=engine==="indic"
 ?await indicSpeak(lang,text,voice,speed,signal)
 :await workerSpeak(engine,lang,text,voice,speed,signal);
-if(signal.aborted)throw new Error("Stopped");h
+if(signal.aborted)throw new Error("Stopped");
 if(!r.blob||!r.blob.size)throw new Error("Empty audio");
 const finalTime = performance.now();
 const totalMs = finalTime - magicStarted;
