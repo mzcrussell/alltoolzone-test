@@ -2,7 +2,7 @@
 let tts = null;
 let busy = false;
 let backend = "wasm";
-let gpuFailed = false;
+let gpuFailed = true;
 
 function status(message) {
   self.postMessage({
