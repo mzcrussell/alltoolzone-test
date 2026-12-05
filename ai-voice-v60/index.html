@@ -1,0 +1,1243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AllToolZone AI Voice Pro V6.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#172033;font:16px/1.6 system-ui,sans-serif}
+header{background:white;padding:18px;text-align:center;color:#6258e8;font-size:25px;font-weight:800}
+main{max-width:1000px;margin:30px auto;padding:0 16px}
+.card{background:white;border:1px solid #e6eaf0;border-radius:20px;padding:25px;margin-bottom:20px}
+.hero{text-align:center;background:linear-gradient(120deg,#fff,#eeedff);padding:35px 20px}
+h1{font-size:clamp(26px,5vw,40px);margin:8px 0}
+.tag{display:inline-block;background:#e8e5ff;color:#5146d4;padding:5px 15px;border-radius:30px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+select,textarea,input[type=search]{width:100%;padding:13px;border:1px solid #dce0e8;border-radius:10px;font:inherit;background:white;color:inherit}
+textarea{min-height:180px;resize:vertical}
+input[type=range]{width:100%;accent-color:#6258e8}
+button,a.download{display:inline-block;border:0;border-radius:10px;background:#6258e8;color:white;padding:13px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#e9eaf2;color:#172033}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#status{background:#f0f3f8;border-radius:10px;padding:13px;margin-top:18px;overflow-wrap:anywhere}
+#engine{color:#5146d4;font-weight:700}
+#count{text-align:right;color:#667085;font-size:13px}
+audio{width:100%;margin:15px 0}
+progress{width:100%;accent-color:#6258e8}
+.loader{display:flex;justify-content:center;gap:5px;height:45px;align-items:center;margin:15px}
+.loader span{width:7px;height:25px;background:#6258e8;border-radius:6px;animation:wave 1s infinite alternate}
+.loader span:nth-child(2n){animation-delay:.2s}
+.loader span:nth-child(3n){animation-delay:.4s}
+@keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(1.5)}}
+footer{text-align:center;padding:25px;color:#667085;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}.actions button{flex:1}}
+
+/* V5.0 Advanced Magic Voice Loader */
+
+.magic-panel {
+  margin-top: 22px;
+  padding: 24px 18px;
+  border: 1px solid #dedaff;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #faf9ff, #eeebff);
+  text-align: center;
+}
+
+.magic-panel h3 {
+  margin: 8px 0;
+  color: #5146d4;
+  font-size: 20px;
+}
+
+.magic-panel .loader {
+  height: 65px;
+  gap: 7px;
+  margin: 12px 0;
+}
+
+.magic-panel .loader span {
+  width: 8px;
+  height: 38px;
+  background: linear-gradient(#a78bfa, #5146d4);
+  animation: magicWave 1.2s ease-in-out infinite;
+}
+
+.magic-panel .loader span:nth-child(2n) {
+  animation-delay: .15s;
+}
+
+.magic-panel .loader span:nth-child(3n) {
+  animation-delay: .3s;
+}
+
+@keyframes magicWave {
+  0%, 100% { transform: scaleY(.3); }
+  50% { transform: scaleY(1.5); }
+}
+
+.magic-timers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.magic-timer {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 6px;
+  border: 1px solid #e5e0ff;
+}
+
+.magic-timer small {
+  display: block;
+  color: #667085;
+  font-size: 12px;
+}
+
+.magic-timer strong {
+  display: block;
+  color: #5146d4;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+.magic-stage {
+  color: #5146d4;
+  font-weight: 600;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.magic-engine {
+  font-size: 13px;
+  color: #667085;
+}
+
+.magic-panel progress {
+  height: 8px;
+  width: 100%;
+  accent-color: #6258e8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-panel .loader span {
+    animation: none;
+  }
+}
+</style>
+</head>
+<body>
+<header>AllToolZone</header>
+<main>
+<section class="card hero">
+<span class="tag">V6.0 Smart Stability Protection — Beta</span>
+<h1>AI Voice Generator Pro</h1>
+<p>16 languages. Three AI engines. One powerful tool.</p>
+<p>Create AI audio directly in your browser.</p>
+</section>
+
+<section class="card">
+<label for="search">Find a language</label>
+<input id="search" type="search" placeholder="Search languages...">
+<div class="grid">
+<div>
+<label for="language">Language</label>
+<select id="language"></select>
+</div>
+<div>
+<label for="voice">AI Voice</label>
+<select id="voice"></select>
+</div>
+</div>
+<p id="engine"></p>
+<label for="text">Enter your text</label>
+<textarea id="text" maxlength="1000" dir="auto" placeholder="Type or paste your text here..."></textarea>
+<div id="count">0 / 1000</div>
+
+<div style="margin:12px 0">
+  <button id="detectLanguage"
+          type="button"
+          class="secondary">
+    Detect Language
+  </button>
+
+  <p id="detectedLanguage"
+     role="status"
+     style="color:#5146d4;font-size:14px">
+  </p>
+
+  <select id="detectedChoice"
+          aria-label="Confirm detected language"
+          hidden>
+  </select>
+</div>
+
+<label for="speed">Speed: <span id="rate">1.0x</span></label>
+<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1">
+<div class="actions">
+<button id="generate">Generate AI Voice</button>
+<button id="stop" class="secondary" disabled>Stop</button>
+<button id="clear" class="secondary">Clear</button>
+</div>
+
+<!-- V5.0 Advanced Magic Voice Loader -->
+<div id="magicPanel" class="magic-panel" hidden>
+
+  <div id="loader" class="loader" hidden>
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+    <span></span><span></span>
+  </div>
+
+  <h3>Creating your AI voice...</h3>
+
+  <div id="magicEngine" class="magic-engine">
+    Preparing AI Engine
+  </div>
+
+  <div class="magic-timers">
+
+    <div class="magic-timer">
+      <small>Elapsed Time</small>
+      <strong id="elapsedTime">0.00s</strong>
+    </div>
+
+    <div class="magic-timer">
+      <small>Model Loading</small>
+      <strong id="loadingTime">--</strong>
+    </div>
+
+    <div class="magic-timer">
+      <small>Voice Processing</small>
+      <strong id="processingTime">--</strong>
+    </div>
+
+    <div class="magic-timer">
+      <small>AI Engine</small>
+      <strong id="activeEngine">--</strong>
+    </div>
+
+  </div>
+
+  <progress id="progress" hidden></progress>
+
+  <div id="magicStage" class="magic-stage"
+       role="status">
+    Preparing your AI voice...
+  </div>
+
+</div>
+<!-- End V5.0 Magic Voice Loader -->
+
+<div id="status" role="status">Choose a language and enter your text.</div>
+</section>
+
+<section class="card" id="result" hidden>
+<h2>Your AI Audio</h2>
+<div style="margin:15px 0">
+  <h3 style="color:#5146d4;margin:8px 0">
+    Live Audio Waveform
+  </h3>
+
+  <canvas id="audioWaveform"
+          width="800"
+          height="150"
+          aria-label="Live audio waveform"
+          style="display:block;width:100%;
+          height:110px;background:#f3f0ff;
+          border-radius:14px;">
+  </canvas>
+</div>
+<audio id="audio" controls></audio>
+<p id="info"></p>
+
+<label for="mp3Quality">MP3 Audio Quality</label>
+
+<select id="mp3Quality">
+  <option value="64">64 kbps - Small File</option>
+  <option value="96">96 kbps - Standard Quality</option>
+  <option value="128" selected>128 kbps - High Quality</option>
+</select>
+
+<div class="actions">
+<a id="download" class="download">Download WAV</a>
+<button id="mp3">Download MP3</button>
+</div>
+<p id="mp3status"></p>
+</section>
+<section class="card">
+<h3>Browser-based AI</h3>
+<p>Models are downloaded when needed. The first generation may take longer. Performance depends on your device.</p>
+</section>
+</main>
+<footer>
+AllToolZone — Experimental V6.0 Beta<br>
+Indic Tiny TTS · Kokoro · Piper / Sherpa-ONNX<br>
+<a href="https://huggingface.co/sulabhkatiyar">Indic Tiny TTS</a> — CC BY 4.0
+</footer>
+
+<script src="./indic-device.js"></script>
+<script src="../ai-voice-v2/static/lame.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const languages=[
+["bn","Bengali — বাংলা"],
+["en","English"],
+["hi","Hindi — हिन्दी"],
+["as","Assamese — অসমীয়া"],
+["mr","Marathi — मराठी"],
+["gu","Gujarati — ગુજરાતી"],
+["pa","Punjabi — ਪੰਜਾਬੀ"],
+["or","Odia — ଓଡ଼ିଆ"],
+["ta","Tamil — தமிழ்"],
+["te","Telugu — తెలుగు"],
+["kn","Kannada — ಕನ್ನಡ"],
+["ml","Malayalam — മലയാളം"],
+["es","Spanish — Español"],
+["fr","French — Français"],
+["de","German — Deutsch"],
+["ar","Arabic — العربية"]
+];
+const piper={
+es:"Male — Carlfm",
+fr:"Male — Tom",
+de:"Female — Eva K",
+ar:"Kareem"
+};
+let worker=null,workerKey="",workerReady=false;
+let controller=null,audioUrl=null,audioBlob=null;
+let active=false;
+const dev=window.TTSDevice;
+
+
+// V5.0 Magic Voice Loader & Performance Timer
+
+let magicTimer = null;
+let magicStarted = 0;
+let generationStarted = 0;
+
+function formatTime(ms) {
+  return (ms / 1000).toFixed(2) + "s";
+}
+
+function updateMagicTimer() {
+  const now = performance.now();
+
+  $("elapsedTime").textContent =
+    formatTime(now - magicStarted);
+
+  if (generationStarted) {
+    $("loadingTime").textContent =
+      formatTime(generationStarted - magicStarted);
+
+    $("processingTime").textContent =
+      formatTime(now - generationStarted);
+  } else {
+    $("loadingTime").textContent =
+      formatTime(now - magicStarted);
+  }
+}
+
+function startMagicTimer() {
+  clearInterval(magicTimer);
+
+  magicStarted = performance.now();
+  generationStarted = 0;
+
+  const engine = $("voice").value.split(":")[0];
+
+  const names = {
+    indic: "Indic",
+    kokoro: "Kokoro",
+    piper: "Piper"
+  };
+
+  $("magicPanel").hidden = false;
+  $("elapsedTime").textContent = "0.00s";
+  $("loadingTime").textContent = "0.00s";
+  $("processingTime").textContent = "--";
+  $("activeEngine").textContent =
+    names[engine] || "AI";
+
+  $("magicEngine").textContent =
+    $("voice").selectedOptions[0]?.textContent || "";
+
+  $("magicStage").textContent =
+    "Preparing AI Engine...";
+
+  magicTimer = setInterval(updateMagicTimer, 100);
+}
+
+function stopMagicTimer() {
+  clearInterval(magicTimer);
+  magicTimer = null;
+  $("magicPanel").hidden = true;
+}
+
+function status(s) {
+  s = String(s);
+
+  const match = s.match(
+    /Downloading data\.\.\.\s*\((\d+)\/(\d+)\)/i
+  );
+
+  if (active && match) {
+    const loaded = Number(match[1]);
+    const total = Number(match[2]);
+
+    if (total > 0) {
+      const percent = Math.min(
+        100, Math.round(loaded / total * 100)
+      );
+
+      $("progress").max = total;
+      $("progress").value = loaded;
+
+      s = "Downloading AI Voice Model... " +
+        percent + "% | " +
+        (loaded / 1048576).toFixed(2) +
+        " / " +
+        (total / 1048576).toFixed(2) +
+        " MiB";
+    }
+  }
+
+  $("status").textContent = s;
+
+  if (!active) return;
+
+  $("magicStage").textContent = s;
+
+  if (/generating|synthesizing/i.test(s)) {
+    if (!generationStarted) {
+      generationStarted = performance.now();
+      $("progress").removeAttribute("value");
+    }
+  }
+}
+
+function fillLanguages(){
+const old=$("language").value||"bn";
+const q=$("search").value.toLowerCase();
+$("language").replaceChildren();
+for(const [id,name] of languages){
+if((id+" "+name).toLowerCase().includes(q))
+$("language").add(new Option(name,id));
+}
+if([...$("language").options].some(o=>o.value===old))
+$("language").value=old;
+fillVoices();
+}
+function fillVoices(){
+const lang=$("language").value;
+$("voice").replaceChildren();
+let list=[];
+if(lang==="en"){
+list=[
+["indic:female","Female — Fast AI"],
+["indic:male","Male — Fast AI"],
+["kokoro:af_heart","American Female — Premium"],
+["kokoro:am_adam","American Male — Premium"],
+["kokoro:bf_emma","British Female — Premium"],
+["kokoro:bm_george","British Male — Premium"]
+];
+}else if(piper[lang]){
+list=[["piper:0",piper[lang]]];
+}else if(lang){
+list=[["indic:female","Female Voice"],["indic:male","Male Voice"]];
+}
+for(const [v,n] of list)$("voice").add(new Option(n,v));
+showEngine();
+}
+function showEngine(){
+const e=$("voice").value.split(":")[0];
+$("engine").textContent=e==="indic"?"Indic Tiny TTS — Fast AI":e==="kokoro"?"Kokoro — Premium AI":e==="piper"?"Piper / Sherpa-ONNX — International AI":"No language selected";
+}
+$("search").oninput=fillLanguages;
+$("language").onchange=fillVoices;
+$("voice").onchange=showEngine;
+$("text").oninput=()=>{$("count").textContent=$("text").value.length+" / 1000"};
+$("speed").oninput=()=>{$("rate").textContent=Number($("speed").value).toFixed(1)+"x"};
+fillLanguages();
+
+function syncTextCounter() {
+  $("count").textContent =
+    $("text").value.length + " / 1000";
+}
+
+$("text").addEventListener("input", syncTextCounter);
+window.addEventListener("pageshow", syncTextCounter);
+window.addEventListener("load", syncTextCounter);
+syncTextCounter();
+
+
+// V5.8 Smart Language Detection
+
+function detectTextLanguage(text) {
+  const rules = [
+    [/[\u0980-\u09FF]/g, ["bn", "as"]],
+    [/[\u0900-\u097F]/g, ["hi", "mr"]],
+    [/[\u0A00-\u0A7F]/g, ["pa"]],
+    [/[\u0A80-\u0AFF]/g, ["gu"]],
+    [/[\u0B00-\u0B7F]/g, ["or"]],
+    [/[\u0B80-\u0BFF]/g, ["ta"]],
+    [/[\u0C00-\u0C7F]/g, ["te"]],
+    [/[\u0C80-\u0CFF]/g, ["kn"]],
+    [/[\u0D00-\u0D7F]/g, ["ml"]],
+    [/[\u0600-\u06FF]/g, ["ar"]],
+    [/\p{Script=Latin}/gu, ["en", "es", "fr", "de"]]
+  ];
+
+  text = text.normalize('NFC').replace(/[^\p{L}\p{M}]+/gu, ' ');
+  const matches = rules.filter(
+    ([pattern]) => (text.match(pattern) || []).length > 0
+  );
+
+  if (matches.length !== 1) return [];
+
+  return matches[0][1];
+}
+
+function applyDetectedLanguage(lang) {
+  if (active) return;
+
+  $("search").value = "";
+
+  if ($("language").value !== lang ||
+      !$("language").options.length) {
+    fillLanguages();
+    $("language").value = lang;
+    fillVoices();
+  }
+
+  const name = languages.find(
+    item => item[0] === lang
+  )?.[1] || lang;
+
+  $("detectedLanguage").textContent =
+    "Selected language: " + name;
+
+  $("detectedChoice").hidden = true;
+}
+
+$("detectLanguage").onclick = () => {
+  if (active) return;
+
+  const text = $("text").value.trim();
+  const message = $("detectedLanguage");
+  const choice = $("detectedChoice");
+
+  choice.hidden = true;
+  choice.replaceChildren();
+
+  if (!text) {
+    message.textContent =
+      "Please enter some text first.";
+    return;
+  }
+
+  const candidates = detectTextLanguage(text);
+
+  if (!candidates.length) {
+    message.textContent =
+      "Language uncertain or mixed. Please select manually.";
+    return;
+  }
+
+  if (candidates.length === 1) {
+    applyDetectedLanguage(candidates[0]);
+    return;
+  }
+
+  message.textContent =
+    "Possible languages found. Please confirm:";
+
+  choice.add(new Option("Choose language...", ""));
+
+  for (const lang of candidates) {
+    const name = languages.find(
+      item => item[0] === lang
+    )?.[1] || lang;
+
+    choice.add(new Option(name, lang));
+  }
+
+  choice.hidden = false;
+};
+
+$("detectedChoice").onchange = () => {
+  const lang = $("detectedChoice").value;
+
+  if (lang && !active) {
+    applyDetectedLanguage(lang);
+  }
+};
+
+$("text").addEventListener("input", () => {
+  $("detectedLanguage").textContent = "";
+  $("detectedChoice").hidden = true;
+});
+
+function busy(on) {
+  active = on;
+
+  for (const id of [
+    "generate", "language", "voice",
+   "text", "speed", "search", "clear", "mp3",
+"detectLanguage", "detectedChoice"
+  ]) {
+    $(id).disabled = on;
+  }
+
+  $("stop").disabled = !on;
+  $("loader").hidden = !on;
+  $("progress").hidden = !on;
+  $("progress").removeAttribute("value");
+
+  if (on) {
+    startMagicTimer();
+  } else {
+    stopMagicTimer();
+  }
+}
+
+function releaseAudio(){
+$("audio").pause();
+$("audio").removeAttribute("src");
+$("audio").load();
+if(audioUrl)URL.revokeObjectURL(audioUrl);
+audioUrl=null;audioBlob=null;
+$("result").hidden=true;
+$("mp3status").textContent="";
+}
+function resetWorker(){
+if(worker)worker.terminate();
+worker=null;workerKey="";workerReady=false;
+}
+function wavBlob(samples,rate){
+const buffer=new ArrayBuffer(44+samples.length*2);
+const v=new DataView(buffer);
+const str=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};
+str(0,"RIFF");v.setUint32(4,36+samples.length*2,true);
+str(8,"WAVE");str(12,"fmt ");
+v.setUint32(16,16,true);v.setUint16(20,1,true);
+v.setUint16(22,1,true);v.setUint32(24,rate,true);
+v.setUint32(28,rate*2,true);v.setUint16(32,2,true);
+v.setUint16(34,16,true);str(36,"data");
+v.setUint32(40,samples.length*2,true);
+for(let i=0;i<samples.length;i++){
+const s=Math.max(-1,Math.min(1,samples[i]));
+v.setInt16(44+i*2,s<0?s*32768:s*32767,true);
+}
+return new Blob([buffer],{type:"audio/wav"});
+}
+function workerSpeak(engine,lang,text,voice,speed,signal){
+return new Promise((resolve,reject)=>{
+const key=engine==="piper"?"piper-"+lang:"kokoro";
+let timer;
+let settled = false;
+
+function finish(err,value){
+if(settled)return;
+settled = true;
+clearTimeout(timer);
+signal.removeEventListener("abort",abort);
+if(err){resetWorker();reject(err)}else resolve(value);
+}
+function abort(){finish(new Error("Stopped"))}
+if(signal.aborted){reject(new Error("Stopped"));return}
+signal.addEventListener("abort",abort,{once:true});
+timer=setTimeout(()=>finish(new Error("Engine timed out. Please retry.")),600000);
+try{
+if(workerKey!==key||!worker){
+resetWorker();
+worker=engine==="piper"
+?new Worker("../piper-"+lang+"/piper-worker.js")
+:new Worker("./kokoro-worker.js",{type:"module"});
+workerKey=key;
+}
+worker.onerror=e=>finish(new Error(e.message||"Worker failed"));
+worker.onmessageerror=()=>finish(new Error("Invalid worker response"));
+const send=()=>worker.postMessage({type:"generate",text,voice,speed});
+worker.onmessage=({data:m})=>{
+if(m.type==="status")status(m.message);
+else if(m.type==="ready"){workerReady=true;send()}
+else if(m.type==="error")finish(new Error(m.message));
+else if(m.type==="success"){
+try{
+if(engine==="piper"){
+finish(null,{blob:wavBlob(m.samples,m.sampleRate),seconds:m.samples.length/m.sampleRate,ms:m.elapsed*1000});
+}else{
+finish(null,{blob:m.blob,seconds:null,ms:Number(m.processing)*1000});
+}
+}catch(e){finish(e)}
+}
+};
+if(engine==="kokoro"||workerReady)send();
+}catch(e){finish(e)}
+});
+}
+
+if(dev)dev.onChange(d=>{
+if(active&&$("voice").value.startsWith("indic:")&&d.phase==="loading"){
+if(d.total>0){
+$("progress").max=d.total;
+$("progress").value=d.done;
+status("Loading Indic AI model... "+Math.round(d.done/d.total*100)+"%");
+}else status("Loading Indic AI model...");
+}
+});
+async function indicSpeak(lang,text,voice,speed,signal){
+if(!dev)throw new Error("Indic Controller unavailable");
+resetWorker();
+if(dev.state.phase==="off")await dev.start(lang);
+else dev.select(lang);
+const start=Date.now();
+while(!dev.ready(lang)){
+if(signal.aborted)throw new Error("Stopped");
+if(dev.state.failed||dev.state.phase==="off")throw new Error("Indic engine unavailable on this device");
+if(dev.state.phase==="ready"&&dev.state.langReady!==lang)throw new Error("Language model could not load");
+if(Date.now()-start>600000)throw new Error("Model loading timed out");
+await new Promise(r=>setTimeout(r,200));
+}
+status("Generating AI voice...");
+return dev.speak({lang,text,voice,speed},signal,(i,n)=>{
+if(n>0){$("progress").max=n;$("progress").value=i}
+status("Generating audio... "+i+" / "+n);
+});
+}
+
+// V6.0 Smart Language Protection (script-based, not linguistic identification).
+function protectLanguage(text, lang) {
+  const letters = [...text.normalize("NFC")].filter(c => /\p{L}/u.test(c));
+  if (!letters.length) {
+    status("Please enter text containing letters.");
+    return false;
+  }
+  const groups = [
+    [/\p{Script=Bengali}/u, ["bn","as"]],
+    [/\p{Script=Devanagari}/u, ["hi","mr"]],
+    [/\p{Script=Gurmukhi}/u, ["pa"]],
+    [/\p{Script=Gujarati}/u, ["gu"]],
+    [/\p{Script=Oriya}/u, ["or"]],
+    [/\p{Script=Tamil}/u, ["ta"]],
+    [/\p{Script=Telugu}/u, ["te"]],
+    [/\p{Script=Kannada}/u, ["kn"]],
+    [/\p{Script=Malayalam}/u, ["ml"]],
+    [/\p{Script=Arabic}/u, ["ar"]],
+    [/\p{Script=Latin}/u, ["en","es","fr","de"]]
+  ];
+  const found = groups.filter(([pattern]) => letters.some(c => pattern.test(c)));
+  const unsupported = letters.some(c => !groups.some(([pattern]) => pattern.test(c)));
+  const selected = found.find(([, codes]) => codes.includes(lang));
+  if (!selected) {
+    status("Text does not match the selected language's writing system. Please check the language.");
+    return false;
+  }
+  const name = languages.find(([code]) => code === lang)?.[1] || lang;
+  if (unsupported || found.length > 1 || selected[1].length > 1 || lang === "ar") {
+    const reason = unsupported || found.length > 1
+      ? "Mixed or unsupported writing systems detected. Some words may not be pronounced correctly."
+      : "The writing system alone cannot confirm the exact language.";
+    if (!window.confirm(reason + "\n\nGenerate using " + name + "?")) {
+      status("Generation cancelled. Please confirm your language selection.");
+      return false;
+    }
+  }
+  return true;
+}
+
+$("generate").onclick=async()=>{
+if(active)return;
+const text=$("text").value.trim();
+const lang=$("language").value;
+const [engine,voice]=$("voice").value.split(":");
+const speed=Number($("speed").value);
+if(!text||!lang||!voice){status("Select a language and enter text.");return}
+if(!protectLanguage(text,lang))return;
+releaseAudio();
+controller=new AbortController();
+const signal=controller.signal;
+busy(true);
+status("Preparing AI Engine...");
+try{
+if (engine !== "indic" && dev &&
+    typeof dev.unload === "function" &&
+    dev.state.phase !== "off") {
+    dev.unload();
+}
+const r=engine==="indic"
+?await indicSpeak(lang,text,voice,speed,signal)
+:await workerSpeak(engine,lang,text,voice,speed,signal);
+if(signal.aborted)throw new Error("Stopped");
+if(!r.blob||!r.blob.size)throw new Error("Empty audio");
+const finalTime = performance.now();
+const totalMs = finalTime - magicStarted;
+const loadingMs = generationStarted
+  ? generationStarted - magicStarted
+  : null;
+const processingMs = Number(r.ms);
+
+const performanceReport =
+  "Total Time: " + formatTime(totalMs) +
+  " | Preparation Time: " +
+  (loadingMs === null ? (Number.isFinite(processingMs) ? formatTime(Math.max(0,totalMs-processingMs)) : "Unavailable") : formatTime(loadingMs)) +
+  " | Voice Processing: " +
+  (Number.isFinite(processingMs)
+    ? formatTime(processingMs)
+    : "Unavailable") +
+  " | AI Engine: " + engine.toUpperCase();
+audioBlob = r.blob;
+prepareAudioEnhancement(lang, r.blob);
+const identity = document.getElementById('audioIdentity') || document.createElement('div'); identity.id = 'audioIdentity'; identity.style.cssText = 'background:#f3f0ff;padding:16px;border-radius:12px;margin:12px 0;color:#5146d4;font-weight:600;overflow-wrap:anywhere;'; identity.textContent = languages.find(item => item[0] === lang)?.[1] + ' | ' + document.getElementById('voice').selectedOptions[0].textContent + ' | ' + engine.toUpperCase() + ' | Speed: ' + speed.toFixed(1) + 'x'; document.getElementById('result').querySelector('h2').after(identity);
+
+let reportBox = document.getElementById("performanceReport");
+
+if (!reportBox) {
+  reportBox = document.createElement("div");
+  reportBox.id = "performanceReport";
+  reportBox.style.cssText =
+    "margin:16px 0;padding:16px;" +
+    "background:#f3f0ff;border-radius:12px;" +
+    "color:#5146d4;line-height:1.8;";
+
+  const mp3Button = document.getElementById("mp3");
+  mp3Button.parentNode.before(reportBox);
+}
+
+reportBox.replaceChildren(); reportBox.style.display = 'grid'; reportBox.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; reportBox.style.gap = '12px'; for (const item of performanceReport.split(' | ')) { const card = document.createElement('div'); card.style.cssText = 'background:white;padding:14px 8px;border-radius:12px;text-align:center;overflow-wrap:anywhere;'; const label = document.createElement('small'); label.textContent = item.split(': ')[0]; label.style.cssText = 'display:block;color:#667085;font-size:12px;'; const value = document.createElement('strong'); value.textContent = item.split(': ')[1]; value.style.cssText = 'display:block;font-size:20px;color:#5146d4;'; card.append(label,value); reportBox.append(card); }
+
+audioUrl=URL.createObjectURL(audioBlob);
+$("audio").src=audioUrl;
+$("download").href=audioUrl;
+$("download").download="alltoolzone-"+lang+"-"+voice+".wav";
+$("info").textContent="Processing: "+(r.ms/1000).toFixed(2)+" seconds";
+$("audio").onloadedmetadata=()=>{
+$("info").textContent="Audio: "+$("audio").duration.toFixed(2)+" seconds | Processing: "+(r.ms/1000).toFixed(2)+" seconds";
+};
+$("result").hidden=false;
+status("AI voice generated successfully!");
+$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}catch(e){status(signal.aborted?"Generation stopped.":"Error: "+e.message)}
+finally{busy(false);controller=null}
+};
+$("stop").onclick=()=>{
+if(controller)controller.abort();
+};
+$("clear").onclick=()=>{
+$("text").value="";
+$("text").oninput();
+releaseAudio();
+status("Ready.");
+};
+
+$("mp3").onclick=async()=>{
+if(active||!audioBlob)return;
+let ctx;
+$("mp3").disabled=true; $("mp3Quality").disabled=true;
+$("generate").disabled=true;
+$("clear").disabled=true;
+$("mp3status").textContent="Converting to MP3...";
+try{
+if(!window.lamejs)throw new Error("MP3 encoder unavailable");
+ctx=new AudioContext();
+const decoded=await ctx.decodeAudioData(await audioBlob.arrayBuffer());
+const offline=new OfflineAudioContext(1,Math.ceil(decoded.duration*24000),24000);
+const src=offline.createBufferSource();
+src.buffer=decoded;src.connect(offline.destination);src.start();
+const rendered=await offline.startRendering();
+const f=rendered.getChannelData(0);
+const pcm=new Int16Array(f.length);
+for(let i=0;i<f.length;i++){
+const s=Math.max(-1,Math.min(1,f[i]));
+pcm[i]=s<0?s*32768:s*32767;
+}
+const bitrate=Number($("mp3Quality").value); const encoder=new lamejs.Mp3Encoder(1,24000,bitrate);
+const chunks=[];
+for(let i=0;i<pcm.length;i+=1152){
+const b=encoder.encodeBuffer(pcm.subarray(i,i+1152));
+if(b.length)chunks.push(new Uint8Array(b));
+if(i%(1152*32)===0)await new Promise(r=>setTimeout(r,0));
+}
+const end=encoder.flush();
+if(end.length)chunks.push(new Uint8Array(end));
+const blob=new Blob(chunks,{type:"audio/mpeg"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=$("download").download.replace(/\.wav$/,"-"+bitrate+"kbps.mp3");
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),60000);
+$("mp3status").textContent="MP3 ready — "+(blob.size/1024).toFixed(1)+" KiB";
+}catch(e){$("mp3status").textContent="MP3 error: "+e.message}
+finally{
+if(ctx)await ctx.close().catch(()=>{});
+$("mp3").disabled=false; $("mp3Quality").disabled=false;
+$("generate").disabled=false;
+$("clear").disabled=false;
+}
+};
+
+// V5.8 Live Audio Waveform
+
+let waveContext = null;
+let waveAnalyser = null;
+let waveSource = null;
+let waveFrame = null;
+
+const waveAudio = $("audio");
+const waveCanvas = $("audioWaveform");
+const waveCtx = waveCanvas.getContext("2d");
+
+function drawIdleWave() {
+  waveCtx.clearRect(
+    0, 0, waveCanvas.width, waveCanvas.height
+  );
+
+  waveCtx.strokeStyle = "#a78bfa";
+  waveCtx.lineWidth = 2;
+  waveCtx.beginPath();
+  waveCtx.moveTo(0, waveCanvas.height / 2);
+  waveCtx.lineTo(
+    waveCanvas.width, waveCanvas.height / 2
+  );
+  waveCtx.stroke();
+}
+
+function stopWaveform() {
+  cancelAnimationFrame(waveFrame);
+  waveFrame = null;
+  drawIdleWave();
+}
+
+let waveGain = 1;
+let waveData = null;
+let waveLastDraw = 0;
+
+function drawLiveWave(now = performance.now()) {
+  if (waveAudio.paused || waveAudio.ended) {
+    waveGain = 1;
+    stopWaveform();
+    return;
+  }
+
+  waveFrame = requestAnimationFrame(drawLiveWave);
+
+  if (now - waveLastDraw < 33) return;
+  waveLastDraw = now;
+
+  if (!waveData ||
+      waveData.length !== waveAnalyser.fftSize) {
+    waveData = new Float32Array(waveAnalyser.fftSize);
+  }
+
+  waveAnalyser.getFloatTimeDomainData(waveData);
+
+  const w = waveCanvas.width;
+  const h = waveCanvas.height;
+  const bars = 64;
+  const step = Math.floor(waveData.length / bars);
+
+  let peak = 0;
+
+  for (let i = 0; i < waveData.length; i++) {
+    peak = Math.max(peak, Math.abs(waveData[i]));
+  }
+
+  const targetGain = Math.min(
+    12, 0.85 / Math.max(peak, 0.02)
+  );
+
+  waveGain += (targetGain - waveGain) * 0.15;
+
+  waveCtx.clearRect(0, 0, w, h);
+
+  const gradient = waveCtx.createLinearGradient(
+    0, 0, 0, h
+  );
+
+  gradient.addColorStop(0, "#a78bfa");
+  gradient.addColorStop(0.5, "#6258e8");
+  gradient.addColorStop(1, "#5146d4");
+
+  waveCtx.fillStyle = gradient;
+
+  for (let i = 0; i < bars; i++) {
+    let amplitude = 0;
+
+    for (let j = 0; j < step; j++) {
+      amplitude = Math.max(
+        amplitude,
+        Math.abs(waveData[i * step + j])
+      );
+    }
+
+    const barHeight = Math.max(
+      2,
+      Math.min(h * 0.9, amplitude * waveGain * h)
+    );
+
+    const x = i * w / bars;
+    const barWidth = w / bars * 0.65;
+
+    waveCtx.fillRect(
+      x,
+      (h - barHeight) / 2,
+      barWidth,
+      barHeight
+    );
+  }
+}
+
+waveAudio.addEventListener("play", async () => {
+  try {
+    if (!waveContext) {
+      waveContext = new AudioContext();
+
+      waveAnalyser = waveContext.createAnalyser();
+      waveAnalyser.fftSize = 1024;
+
+      waveSource =
+        waveContext.createMediaElementSource(waveAudio);
+
+      waveSource.connect(waveAnalyser);
+      waveAnalyser.connect(waveContext.destination);
+    }
+
+    await waveContext.resume();
+
+    cancelAnimationFrame(waveFrame);
+    drawLiveWave();
+
+  } catch (error) {
+    console.warn("Waveform unavailable:", error);
+  }
+});
+
+waveAudio.addEventListener("pause", stopWaveform);
+waveAudio.addEventListener("ended", stopWaveform);
+waveAudio.addEventListener("emptied", stopWaveform);
+
+drawIdleWave();
+
+
+/* V5.8 Smart Audio Enhancement */
+
+let originalAudioBlob = null;
+let enhancedAudioBlob = null;
+
+const enhancementBox = document.createElement("div");
+
+enhancementBox.style.cssText =
+  "background:#f3f0ff;padding:16px;" +
+  "border-radius:12px;margin:15px 0;";
+
+enhancementBox.hidden = true;
+
+enhancementBox.innerHTML = `
+  <label for="enhancementMode">
+    Smart Audio Enhancement
+  </label>
+
+  <select id="enhancementMode">
+    <option value="original">
+      Original Audio
+    </option>
+    <option value="enhanced">
+      Enhanced Audio - Experimental
+    </option>
+  </select>
+
+  <p id="enhancementStatus"
+     style="font-size:13px;color:#5146d4">
+    Compare original and enhanced audio.
+  </p>
+`;
+
+$("audio").before(enhancementBox);
+
+async function enhanceVoice(blob) {
+
+  const buffer = await blob.arrayBuffer();
+  const view = new DataView(buffer);
+
+  const rate = view.getUint32(24, true);
+  const length = view.getUint32(40, true) / 2;
+
+  if (
+    view.getUint16(20, true) !== 1 ||
+    view.getUint16(22, true) !== 1 ||
+    view.getUint16(34, true) !== 16 ||
+    44 + length * 2 !== buffer.byteLength
+  ) {
+    throw new Error("Unsupported audio format");
+  }
+
+  const samples = new Float32Array(length);
+
+  let mean = 0;
+
+  for (let i = 0; i < length; i++) {
+    samples[i] =
+      view.getInt16(44 + i * 2, true) / 32768;
+
+    mean += samples[i];
+  }
+
+  mean /= Math.max(1, length);
+
+  const hp = Math.exp(
+    -2 * Math.PI * 65 / rate
+  );
+
+  const lp = 1 - Math.exp(
+    -2 * Math.PI *
+    Math.min(7500, rate * 0.4) / rate
+  );
+
+  let previousInput = 0;
+  let previousOutput = 0;
+  let lowPass = 0;
+  let peak = 0;
+
+  for (let i = 0; i < length; i++) {
+
+    const input = samples[i] - mean;
+
+    const highPass = hp * (
+      previousOutput +
+      input - previousInput
+    );
+
+    previousInput = input;
+    previousOutput = highPass;
+
+    lowPass += lp * (highPass - lowPass);
+
+    samples[i] = lowPass;
+
+    peak = Math.max(
+      peak, Math.abs(lowPass)
+    );
+  }
+
+  const gain = peak > 0.89
+    ? 0.89 / peak
+    : 1;
+
+  for (let i = 0; i < length; i++) {
+    samples[i] *= gain;
+  }
+
+  return wavBlob(samples, rate);
+}
+
+function prepareAudioEnhancement(lang, blob) {
+
+  originalAudioBlob = blob;
+  enhancedAudioBlob = null;
+
+  enhancementBox.hidden =
+    !["de", "ar"].includes(lang);
+
+  $("enhancementMode").value = "original";
+
+  $("enhancementStatus").textContent =
+    "Compare original and enhanced audio.";
+}
+
+$("enhancementMode").onchange = async () => {
+
+  const mode = $("enhancementMode");
+
+  if (
+    active ||
+    $("mp3").disabled ||
+    !originalAudioBlob
+  ) {
+    mode.value =
+      audioBlob === enhancedAudioBlob
+        ? "enhanced" : "original";
+    return;
+  }
+
+  mode.disabled = true;
+  $("generate").disabled = true;
+  $("clear").disabled = true;
+  $("mp3").disabled = true;
+
+  try {
+
+    $("audio").pause();
+
+    if (mode.value === "enhanced") {
+
+      $("enhancementStatus").textContent =
+        "Enhancing audio...";
+
+      if (!enhancedAudioBlob) {
+        enhancedAudioBlob =
+          await enhanceVoice(originalAudioBlob);
+      }
+
+      audioBlob = enhancedAudioBlob;
+
+    } else {
+
+      audioBlob = originalAudioBlob;
+    }
+
+    const oldUrl = audioUrl;
+
+    audioUrl = URL.createObjectURL(audioBlob);
+
+    $("audio").src = audioUrl;
+    $("audio").load();
+
+    $("download").href = audioUrl;
+
+    $("download").download =
+      $("download").download.replace(
+        /(?:-enhanced)?\.wav$/,
+        mode.value === "enhanced"
+          ? "-enhanced.wav" : ".wav"
+      );
+
+    if (oldUrl) URL.revokeObjectURL(oldUrl);
+
+    $("mp3status").textContent = "";
+
+    $("enhancementStatus").textContent =
+      mode.value === "enhanced"
+        ? "Enhanced audio ready."
+        : "Original audio ready.";
+
+  } catch (error) {
+
+    mode.value =
+      audioBlob === enhancedAudioBlob
+        ? "enhanced" : "original";
+
+    $("enhancementStatus").textContent =
+      "Enhancement error: " + error.message;
+
+  } finally {
+
+    mode.disabled = false;
+    $("generate").disabled = false;
+    $("clear").disabled = false;
+    $("mp3").disabled = false;
+  }
+};
+
+</script>
+</body>
+</html>
