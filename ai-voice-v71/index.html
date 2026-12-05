@@ -935,14 +935,6 @@ function releaseAudio(){
   $("mp3status").textContent = "";
 }
 
-$("audio").pause();
-$("audio").removeAttribute("src");
-$("audio").load();
-if(audioUrl)URL.revokeObjectURL(audioUrl);
-audioUrl=null;audioBlob=null;
-$("result").hidden=true;
-$("mp3status").textContent="";
-}
 function resetWorker(){
 if(worker)worker.terminate();
 worker=null;workerKey="";workerReady=false;
