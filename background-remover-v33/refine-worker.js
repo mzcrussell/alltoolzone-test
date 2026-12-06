@@ -1,6 +1,6 @@
 self.onmessage=e=>{try{const {w,h,src,rgb,trim,clean,feather}=e.data;const dst=new Uint8ClampedArray(src); const radius=Math.max(3,Math.min(18,Math.round(Math.max(w,h)/130)));
  const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
- const rgb=originalRGB||src,clamp=v=>Math.max(0,Math.min(1,v));
+ const clamp=v=>Math.max(0,Math.min(1,v));
  if(trim||clean||feather)for(let y=0;y<h;y++){
  for(let x=0;x<w;x++){
  const i=(y*w+x)*4,a=src[i+3]/255;if(!a)continue;
