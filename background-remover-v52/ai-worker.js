@@ -5,7 +5,7 @@ const models={
  portrait:{url:'https://huggingface.co/onnx-community/modnet-webnn/resolve/7d01775/onnx/model.onnx',size:256,direct:true,bytes:25888640},
  fast:{url:'https://huggingface.co/clevr-tools/birefnet-lite-web/resolve/main/birefnet_lite_512_fp16w.onnx',size:512,direct:false}
 };
-let session=null,loadedKey='',gpuRuntime=null;
+let session=null,loadedKey='',gpuRuntime=null,activeBackend='WASM';
 async function modelBytes(m){
  let cache=null;try{cache=await caches.open('alltoolzone-birefnet-v1');}catch{}
  let response=null;try{response=await cache?.match(m.url);}catch{}
@@ -15,7 +15,9 @@ async function modelBytes(m){
  return bytes;
 }
 function validate(tensor,m){
- const values=Float32Array.from(tensor.data);
+ const values=tensor.type==='float16'&&tensor.data instanceof Uint16Array
+ ?Float32Array.from(tensor.data,v=>{const sign=v&32768?-1:1,exp=(v>>>10)&31,frac=v&1023;return exp===31?(frac?NaN:sign*Infinity):sign*(exp?Math.pow(2,exp-15)*(1+frac/1024):Math.pow(2,-14)*frac/1024);})
+ :Float32Array.from(tensor.data);
  if(values.length!==m.size*m.size)throw Error('Unexpected AI output dimensions');
  let lo=Infinity,hi=-Infinity;
  for(let i=0;i<values.length;i++){const v=values[i];if(!Number.isFinite(v))throw Error('Invalid AI mask values');if(v<lo)lo=v;if(v>hi)hi=v;}
@@ -60,8 +62,8 @@ self.onmessage=async event=>{
          backend='WASM fallback';
        }
      }else{session=await createSession(ort,bytes,'wasm');backend='WASM';}
-     loadedKey=requestedKey;
-   }else{backend=wantsGPU?'WebGPU':'WASM';}
+     loadedKey=requestedKey;activeBackend=backend;
+   }else{backend=activeBackend;}
    setup=performance.now()-start;
    self.postMessage({status:'AI is detecting the subject ('+backend+')…'});
    let t=performance.now();
@@ -78,7 +80,7 @@ self.onmessage=async event=>{
      t=performance.now();
      result=await runInference(ort,session,m,pixels);
      inference=performance.now()-t;
-     loadedKey=requestedKey;
+     loadedKey=requestedKey;activeBackend=backend;
    }
    self.postMessage({values:result.values,size:m.size,direct:m.direct,range:result.range,backend,setup,inference},[result.values.buffer]);
  }catch(error){
