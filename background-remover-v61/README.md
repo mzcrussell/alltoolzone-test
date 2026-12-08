@@ -1,0 +1,1 @@
+V6.1 experimental beta. Standard 512 remains default; HD optional. Replaces unstable inverse-alpha RGB recovery with bounded local foreground interpolation and low-alpha cleanup. No new model weights. Browser quality and commercial model rights remain unverified. V6.0 unchanged.
