@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Background Remover V6.2 Professional Beta | AllToolZone</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#17243a;font:16px/1.6 system-ui,sans-serif}header{background:#10213c;color:white;padding:18px 5%}header a{color:white}main{max-width:1000px;margin:auto;padding:24px 16px}h1{line-height:1.2;font-size:clamp(26px,5vw,42px)}.card{background:white;border:1px solid #dce4ef;border-radius:18px;padding:20px;margin:16px 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}button{background:#175bd5;color:white;border:0;padding:13px 18px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:default}input{max-width:100%;font:inherit}#scan{position:relative;overflow:hidden;background:#10213c;border-radius:12px;text-align:center}#original{display:block;max-width:100%;max-height:480px;margin:auto;object-fit:contain}#scan.running:after{content:'';position:absolute;left:0;right:0;height:3px;top:0;background:#66eaff;box-shadow:0 0 22px 8px #00bfff88;animation:scan 2.5s ease-in-out infinite alternate}@keyframes scan{to{top:100%}}@media(prefers-reduced-motion:reduce){#scan.running:after{animation:none;top:50%}}#bgCanvas{display:block;width:100%;height:auto;max-height:600px;object-fit:contain;background:repeating-conic-gradient(#e2e8f0 0% 25%,white 0% 50%) 0 0/20px 20px;border-radius:12px}.status{background:#edf4ff;padding:14px;border-radius:10px;overflow-wrap:anywhere}.time{font-variant-numeric:tabular-nums;font-weight:700}small{color:#526078} .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.compare .card{margin:0;min-width:0}.compare img,.compare canvas{width:100%;height:auto;max-height:480px;object-fit:contain}.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:12px 0}select{font:inherit;max-width:100%}@media(max-width:700px){.compare{grid-template-columns:1fr}}.compare h2{margin:0 0 12px}.compare .card{padding:16px}#scan{background:transparent}#adjustments[hidden]{display:none}header{background:#10213c}main{max-width:1100px}h1{letter-spacing:-.035em}.card{box-shadow:0 5px 24px #10213c08}.actions button:first-child{background:#124fcb}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}#bgFile{display:block;width:100%;padding:22px;border:2px dashed #a8bad4;border-radius:12px;background:#f8fbff}#adjustments h2{font-size:20px}@media(max-width:600px){.card{padding:14px}.actions button{flex:1 1 auto}.controls label{max-width:100%}} #acceleration{border:1px solid #b7c7df;border-radius:8px;padding:7px;background:#fff}#quality{border:1px solid #b7c7df;border-radius:8px;padding:7px}#bgPreviewWrap{scroll-margin-top:20px} #activePreset{font-weight:600;display:inline-block;padding:7px 10px;background:#e9f3ff;border-radius:8px} </style></head><body><header><strong>AllToolZone</strong> · <a href="../">Back to Home</a></header><main><small>V6.2 BETA · PRECISION ALPHA & SMOOTH EDGE · BETA</small><h1>AI Background Remover</h1><p>Remove backgrounds from people, animals and products. Your photo is processed in your browser.</p><section class="card"><label for="bgFile"><strong>Choose your image</strong></label><br><input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp"><p><label>Image type <select id="quality"><option value="fast" selected>All images · Recommended</option><option value="hd">HD detail · 768 (experimental)</option><option value="portrait">People only · Fast portrait</option></select></label><br><small>Standard supports all subjects. HD uses 2.25× more input pixels and may be slower; GPU is recommended for HD. Choose fast portrait only for human portraits.</small></p><p><label for="acceleration">Processing engine <select id="acceleration"><option value="wasm" selected>Stable CPU · Recommended</option><option value="gpu">Experimental GPU · Automatic CPU fallback</option></select></label><br><small>CPU was faster than GPU in the previous tests. Use GPU only for comparison; CPU remains the recommended default.</small></p><div class="actions"><button id="bgRemoveBtn" disabled>Remove background</button><button id="cancelAI" disabled>Cancel AI</button><button id="bgDownload" disabled>Download PNG</button></div><div class="status"><div id="phaseTimes" aria-live="polite">Model setup: — · AI inference: — · Refinement: —</div><div>Elapsed time: <span class="time" id="elapsed">0.0 s</span></div><p id="bgStatus" role="status" aria-live="polite">Choose an image to get started.</p></div><p><small>Stable mode uses WASM; optional GPU mode falls back to WASM when initialization or inference fails. Edge refinement runs in a separate worker. First use downloads the selected model. Scanner animation indicates activity, not measured AI progress.</small></p></section><section class="card" id="adjustments" hidden><h2>Edge controls</h2><div class="controls"><label>Edge trim <input id="edge" type="range" min="0" max="100" value="42"> <output id="edgeValue">42%</output></label><label>Color correction <input id="despill" type="range" min="0" max="100" value="72"> <output id="despillValue">72%</output></label><label>Softness <input id="soft" type="range" min="0" max="100" value="15"> <output id="softValue">15%</output></label><label>Background <select id="bgChoice"><option value="transparent">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="custom">Custom</option></select></label><input id="customColor" type="color" value="#dbeafe" aria-label="Custom background color" hidden><button id="resetEdges">Original mask</button><button id="autoEdges">Balanced refine</button><button type="button" id="fineHair">Fine hair / fur</button><button type="button" id="greenEdge">Green spill removal</button><button type="button" id="hardEdge">Clean product edges</button><small id="activePreset" aria-live="polite">Mode: Balanced · Natural color matting</small></div><small>Precision matting uses local foreground/background color evidence to repair uncertain edges. Fine hair preserves delicate strands, Green spill removal targets green contamination, and Clean product edges removes background-colored fringes. Original mask restores the unrefined output.</small><p id="refineStatus" role="status"></p><div class="controls"><label>Brush <select id="brushMode"><option value="off">Off</option><option value="erase">Erase</option><option value="restore">Restore</option></select></label><label>Brush size <input id="brushSize" type="range" min="5" max="100" value="25"></label><button id="undoBrush" type="button">Undo stroke</button><button id="clearBrush" type="button">Clear edits</button></div><small>Choose Erase or Restore and drag on the result. Edits apply after releasing the pointer. Restore brings back original image pixels, including background if painted there.</small></section><div class="compare"><section class="card"><h2>Original</h2><div id="scan" hidden><img id="original" alt="Original image preview"></div></section><section class="card" id="bgPreviewWrap" style="display:none"><h2>Refined result</h2><canvas id="bgCanvas"></canvas><p><button id="resultDownload">Download PNG</button></p></section></div><p><small>Maximum 20 MB and 8 megapixels. Fine edges may require refinement.</small></p><p><small>Portrait model: <a href="https://huggingface.co/onnx-community/modnet-webnn">MODNet ONNX (Apache-2.0 model card)</a>. Experimental; commercial review pending. General model: <a href="https://huggingface.co/clevr-tools/birefnet-lite-web">BiRefNet Lite web export</a>; commercial rights review pending.</small></p></main><script type="module">
+  // Browser-optimised BiRefNet Lite export. The stock full-size BiRefNet
+  // ONNX graph can create very large intermediate tensors in browsers.
+  
+
+  const fileInput = document.getElementById('bgFile');
+  const removeBtn = document.getElementById('bgRemoveBtn');
+  const downloadBtn = document.getElementById('bgDownload');
+  const statusEl = document.getElementById('bgStatus');
+  const canvas = document.getElementById('bgCanvas');
+  const previewWrap = document.getElementById('bgPreviewWrap');
+
+  const MODEL_URL = 'https://huggingface.co/clevr-tools/birefnet-lite-web/resolve/main/birefnet_lite_512_fp16w.onnx';
+  const MODEL_SIZE_LABEL = 'about 101 MB';
+  const MODEL_SIZE = 512;
+  let sourceFile = null, resultBlob = null, sessionPromise = null, busy = false; let basePixels=null, originalRGB=null, renderVersion=0, renderDelay=null;
+
+
+  function setStatus(message) { statusEl.textContent = message; }
+
+  let aiWorker=null,rejectAI=null,cancelRequested=false;
+function runAI(data){return new Promise((resolve,reject)=>{let timeout,settled=false;const finish=(error,result)=>{if(settled)return;settled=true;clearTimeout(timeout);rejectAI=null;if(error){aiWorker?.terminate();aiWorker=null;reject(error);}else resolve(result);};rejectAI=error=>finish(error);try{if(!aiWorker)aiWorker=new Worker('./ai-worker.js?v=620',{type:'module'});aiWorker.onmessage=e=>{if(e.data.status){setStatus(e.data.status);return;}finish(e.data.error?Error(e.data.error):null,e.data);};aiWorker.onerror=e=>finish(Error(e.message||'AI worker failed'));timeout=setTimeout(()=>finish(Error('AI timed out after 240 seconds. Retry, or choose Portrait only for human photos.')),240000);aiWorker.postMessage({pixels:data,mode:document.getElementById('quality').value,acceleration:document.getElementById('acceleration').value},[data.buffer]);}catch(e){finish(e);}});}
+const cancel=document.getElementById('cancelAI');cancel.onclick=()=>{cancelRequested=true;if(rejectAI)rejectAI(Error('Processing cancelled'));else if(busy){renderVersion++;stopRefine();}};
+function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), image = new Image();
+      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('The selected image could not be opened.')); };
+      image.src = url;
+    });
+  }
+
+  function makeInputTensor(image) { const portrait=document.getElementById('quality').value==='portrait';const MODEL_SIZE=portrait?256:document.getElementById('quality').value==='hd'?768:512;
+    const inputCanvas = document.createElement('canvas');
+    inputCanvas.width = MODEL_SIZE; inputCanvas.height = MODEL_SIZE;
+    const ctx = inputCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, MODEL_SIZE, MODEL_SIZE);
+    const rgba = ctx.getImageData(0, 0, MODEL_SIZE, MODEL_SIZE).data;
+    const plane = MODEL_SIZE * MODEL_SIZE;
+    const data = new Float32Array(3 * plane);
+    const mean = portrait?[.5,.5,.5]:[0.485,0.456,0.406], std=portrait?[.5,.5,.5]:[0.229,0.224,0.225];
+    for (let i = 0; i < plane; i++) {
+      data[i] = (rgba[i * 4] / 255 - mean[0]) / std[0];
+      data[plane + i] = (rgba[i * 4 + 1] / 255 - mean[1]) / std[1];
+      data[2 * plane + i] = (rgba[i * 4 + 2] / 255 - mean[2]) / std[2];
+    }
+    return data;
+  }
+
+  function makeMaskCanvas(outputTensor) {
+    const values = outputTensor.data;const MODEL_SIZE=outputTensor.size;
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = MODEL_SIZE; maskCanvas.height = MODEL_SIZE;
+    const ctx = maskCanvas.getContext('2d');
+    const imageData = ctx.createImageData(MODEL_SIZE, MODEL_SIZE);
+    for (let i = 0; i < MODEL_SIZE * MODEL_SIZE; i++) {
+      const logit = Math.max(-30, Math.min(30, Number(values[i])));
+      const alpha = Math.round((outputTensor.direct?Math.max(0,Math.min(1,Number(values[i]))):1/(1+Math.exp(-logit)))*255);
+      const j = i * 4;
+      imageData.data[j] = 255; imageData.data[j + 1] = 255;
+      imageData.data[j + 2] = 255; imageData.data[j + 3] = alpha;
+    }
+    ctx.putImageData(imageData, 0, 0);
+    return maskCanvas;
+  }
+
+  fileInput.addEventListener('change', () => {
+    strokes=[];activeStroke=null;document.getElementById("phaseTimes").textContent="Model setup: — · AI inference: — · Refinement: —"; sourceFile = fileInput.files?.[0] || null; basePixels=null; originalRGB=null; renderVersion++; stopRefine(); clearTimeout(renderDelay);
+    resultBlob = null; downloadBtn.disabled = true; previewWrap.style.display = 'none'; document.getElementById('adjustments').hidden=true;
+    removeBtn.disabled = !sourceFile;
+    setStatus(sourceFile ? `Selected: ${sourceFile.name}. Ready to process.` : 'Choose an image to get started.');
+  });
+
+  removeBtn.addEventListener('click', async () => {
+    if (!sourceFile || busy) return;
+    document.getElementById('phaseTimes').textContent='Model setup: — · AI inference: — · Refinement: —'; busy = true; cancelRequested=false; cancel.disabled=false; basePixels=null; originalRGB=null; renderVersion++; stopRefine(); clearTimeout(renderDelay); fileInput.disabled = true; document.getElementById('quality').disabled=true;document.getElementById('acceleration').disabled=true; removeBtn.disabled = true; downloadBtn.disabled = true; previewWrap.style.display='none'; document.getElementById('adjustments').hidden=true; resultBlob=null; document.getElementById('scan').classList.add('running'); startTimer(); await new Promise(r=>setTimeout(r,80));
+    try {
+      if (!sourceFile.type.startsWith('image/')) throw new Error('Please choose a valid image file.');
+      if (sourceFile.size > 20 * 1024 * 1024) throw new Error('Please choose an image smaller than 20 MB.');
+      setStatus('Preparing your image…');
+      const image = await loadImage(sourceFile); if(cancelRequested)throw Error('Processing cancelled');
+      if (image.naturalWidth * image.naturalHeight > 8000000) throw new Error('Please resize this image to 8 megapixels or less.');
+
+      strokes=[];activeStroke=null;cancel.disabled=false;const ai=await runAI(makeInputTensor(image));cancel.disabled=false;const t2=performance.now();
+
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const original = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      originalRGB=new Uint8ClampedArray(original.data);
+      // Explicit pixel-center bilinear interpolation, independent of canvas scaling.
+      const n=ai.size, probs=Float32Array.from(ai.values,v=>ai.direct?Math.max(0,Math.min(1,v)):1/(1+Math.exp(-Math.max(-30,Math.min(30,v)))));
+      const W=canvas.width,H=canvas.height;
+      for(let y=0;y<H;y++){
+        const sy=Math.max(0,Math.min(n-1,(y+.5)*n/H-.5)),y0=Math.floor(sy),y1=Math.min(n-1,y0+1),fy=sy-y0;
+        for(let x=0;x<W;x++){
+          const sx=Math.max(0,Math.min(n-1,(x+.5)*n/W-.5)),x0=Math.floor(sx),x1=Math.min(n-1,x0+1),fx=sx-x0;
+          const p=(probs[y0*n+x0]*(1-fx)+probs[y0*n+x1]*fx)*(1-fy)+(probs[y1*n+x0]*(1-fx)+probs[y1*n+x1]*fx)*fy;
+          const i=(y*W+x)*4+3;original.data[i]=Math.round(original.data[i]*p);
+        }
+      }
+      basePixels=original;
+      cancel.disabled=false;await renderRefined();
+      document.getElementById("phaseTimes").textContent=`Engine: ${ai.backend||'WASM'} · Model setup: ${(ai.setup/1000).toFixed(1)} s · AI inference: ${(ai.inference/1000).toFixed(1)} s · Refinement & export: ${((performance.now()-t2)/1000).toFixed(1)} s`;
+      if (cancelRequested || !resultBlob) throw new Error('Processing cancelled or PNG export failed.');
+      previewWrap.style.display = 'block'; document.getElementById('adjustments').hidden=false; downloadBtn.disabled = false; previewWrap.scrollIntoView({block:'nearest',behavior:'smooth'});
+      setStatus(`Done! ${canvas.width} × ${canvas.height} PNG is ready. Engine: ${ai.backend||'WASM'}. Your photo stayed on this device.`);
+    } catch (error) {
+      console.error('Browser-optimised BiRefNet error:', error);
+      if(cancelRequested){resultBlob=null;downloadBtn.disabled=true;setStatus('Processing cancelled. You can try again.');}else setStatus(`Could not remove the background: ${error?.message || String(error)}. If this repeats, share the browser Console error.`);
+    } finally {
+      cancel.disabled=true; busy = false; fileInput.disabled=false; document.getElementById('quality').disabled=false;document.getElementById('acceleration').disabled=false; removeBtn.disabled = !sourceFile; document.getElementById('scan').classList.remove('running'); stopTimer();
+    }
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    if (!resultBlob) return;
+    const url = URL.createObjectURL(resultBlob), link = document.createElement('a');
+    link.href = url; link.download = 'alltoolzone-background-removed.png';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+
+let previewURL=null, timer=null, started=0;
+fileInput.addEventListener('change',()=>{if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;const img=document.getElementById('original');img.removeAttribute('src');document.getElementById('scan').hidden=!sourceFile;if(sourceFile){previewURL=URL.createObjectURL(sourceFile);img.src=previewURL;}document.getElementById('elapsed').textContent='0.0 s';});
+function tick(){document.getElementById('elapsed').textContent=((performance.now()-started)/1000).toFixed(1)+' s';}
+function startTimer(){started=performance.now();tick();timer=setInterval(tick,100);}
+function stopTimer(){clearInterval(timer);tick();}
+
+
+let activeProfile='balanced';const presetStatus=document.getElementById('activePreset');function chooseProfile(name){activeProfile=name;presetStatus.textContent='Mode: '+({balanced:'Balanced',hair:'Fine hair / fur',green:'Green spill removal',product:'Clean product edges',original:'Original mask'}[name]||name)+' · Precision alpha matting';}
+const edge=document.getElementById('edge'), despill=document.getElementById('despill'), soft=document.getElementById('soft'), choice=document.getElementById('bgChoice'), color=document.getElementById('customColor'), resultDownload=document.getElementById('resultDownload'), rs=document.getElementById('refineStatus');
+let refineWorker=null,finishRefine=null;
+function stopRefine(){refineWorker?.terminate();refineWorker=null;const done=finishRefine;finishRefine=null;done?.(null);}
+function refineInWorker(data){stopRefine();return new Promise((resolve,reject)=>{finishRefine=v=>{clearTimeout(deadline);resolve(v);};const worker=refineWorker=new Worker('./refine-worker.js?v=620');const deadline=setTimeout(()=>{if(refineWorker===worker){finishRefine=null;stopRefine();reject(Error('Edge refinement timed out'));}},45000);worker.onmessage=e=>{if(refineWorker!==worker)return;clearTimeout(deadline);finishRefine=null;worker.terminate();refineWorker=null;if(e.data.error)reject(Error(e.data.error));else resolve(e.data.dst);};worker.onerror=e=>{if(refineWorker!==worker)return;clearTimeout(deadline);finishRefine=null;worker.terminate();refineWorker=null;reject(Error(e.message||'Refinement worker failed'));};worker.postMessage(data);});}
+async function renderRefined(){
+ if(!basePixels)return;
+ const version=++renderVersion,w=basePixels.width,h=basePixels.height,src=basePixels.data,trim=+edge.value/100,clean=+despill.value/100,feather=+soft.value/100;
+ const bg=choice.value==='custom'?color.value:choice.value;
+ downloadBtn.disabled=true;resultDownload.disabled=true;resultBlob=null;rs.textContent='Refining edges…';
+ const ctx=canvas.getContext('2d'),out=ctx.createImageData(w,h),dst=out.data;dst.set(src);
+ const refined=(trim||clean||feather)?await refineInWorker({w,h,src,rgb:originalRGB||src,trim,clean,feather,profile:activeProfile}):src;if(version!==renderVersion||!refined)return;dst.set(refined);
+ if(strokes.length){
+ const edit=document.createElement('canvas');edit.width=w;edit.height=h;const ec=edit.getContext('2d');
+ for(const s of strokes){ec.strokeStyle=ec.fillStyle=s.mode==='restore'?'#ffffff':'#000000';ec.lineWidth=s.size;ec.lineCap='round';ec.lineJoin='round';ec.beginPath();ec.arc(s.points[0][0],s.points[0][1],s.size/2,0,Math.PI*2);ec.fill();ec.beginPath();ec.moveTo(...s.points[0]);for(const p of s.points.slice(1))ec.lineTo(...p);ec.stroke();}
+ const e=ec.getImageData(0,0,w,h).data;
+ for(let i=0;i<dst.length;i+=4){const k=e[i+3]/255;if(!k)continue;const restore=e[i]>127;const target=restore?(originalRGB||src)[i+3]:0;dst[i+3]=Math.round(dst[i+3]*(1-k)+target*k);if(restore)for(let c=0;c<3;c++)dst[i+c]=Math.round(dst[i+c]*(1-k)+(originalRGB||src)[i+c]*k);}
+ edit.width=edit.height=1;
+ }
+ ctx.putImageData(out,0,0);
+ if(bg!=='transparent'){ctx.globalCompositeOperation='destination-over';ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';}
+ const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(version!==renderVersion)return;
+ resultBlob=blob;downloadBtn.disabled=!blob;resultDownload.disabled=!blob;rs.textContent=blob?'Preview updated. PNG ready.':'PNG export failed.';
+}
+function scheduleRefine(){for(const el of [edge,despill,soft])document.getElementById(el.id+'Value').textContent=el.value+'%';color.hidden=choice.value!=='custom';if(!basePixels||busy)return;renderVersion++;stopRefine();resultBlob=null;downloadBtn.disabled=true;resultDownload.disabled=true;clearTimeout(renderDelay);renderDelay=setTimeout(()=>renderRefined().catch(e=>{rs.textContent='Refinement failed: '+e.message;}),180);}
+for(const el of [edge,despill,soft])el.addEventListener('input',()=>{if(activeProfile==='original')chooseProfile('balanced');scheduleRefine();});color.addEventListener('input',scheduleRefine);choice.addEventListener('change',scheduleRefine);document.getElementById('resetEdges').addEventListener('click',()=>{chooseProfile('original');edge.value=despill.value=soft.value=0;scheduleRefine();});document.getElementById('autoEdges').addEventListener('click',()=>{chooseProfile('balanced');edge.value=42;despill.value=72;soft.value=15;scheduleRefine();});document.getElementById('fineHair').addEventListener('click',()=>{chooseProfile('hair');edge.value=20;despill.value=60;soft.value=20;scheduleRefine();});document.getElementById('greenEdge').addEventListener('click',()=>{chooseProfile('green');edge.value=55;despill.value=92;soft.value=10;scheduleRefine();});document.getElementById('hardEdge').addEventListener('click',()=>{chooseProfile('product');edge.value=62;despill.value=65;soft.value=5;scheduleRefine();});resultDownload.addEventListener('click',()=>downloadBtn.click());
+let strokes=[],activeStroke=null;
+const bm=document.getElementById('brushMode'),bs=document.getElementById('brushSize');
+bm.addEventListener('change',()=>{canvas.style.touchAction=bm.value==='off'?'auto':'none';canvas.style.cursor=bm.value==='off'?'default':'crosshair';});
+function point(e){const r=canvas.getBoundingClientRect();const scale=Math.min(r.width/canvas.width,r.height/canvas.height);const ox=(r.width-canvas.width*scale)/2,oy=(r.height-canvas.height*scale)/2;return [(e.clientX-r.left-ox)/scale,(e.clientY-r.top-oy)/scale];}
+canvas.addEventListener('pointerdown',e=>{if(!basePixels||busy||bm.value==='off'||activeStroke||e.button!==0)return;e.preventDefault();const p=point(e);if(p[0]<0||p[1]<0||p[0]>canvas.width||p[1]>canvas.height)return;const r=canvas.getBoundingClientRect();activeStroke={id:e.pointerId,mode:bm.value,size:+bs.value/Math.min(r.width/canvas.width,r.height/canvas.height),points:[p]};canvas.setPointerCapture(e.pointerId);rs.textContent='Painting… release to apply';});
+canvas.addEventListener('pointermove',e=>{if(activeStroke?.id===e.pointerId){e.preventDefault();activeStroke.points.push(point(e));}});
+canvas.addEventListener('pointerup',e=>{if(activeStroke?.id!==e.pointerId)return;activeStroke.points.push(point(e));strokes.push(activeStroke);activeStroke=null;scheduleRefine();});
+canvas.addEventListener('pointercancel',()=>{activeStroke=null;rs.textContent='Stroke cancelled';});
+document.getElementById('undoBrush').addEventListener('click',()=>{if(busy)return;strokes.pop();scheduleRefine();});
+document.getElementById('clearBrush').addEventListener('click',()=>{if(busy)return;strokes=[];scheduleRefine();});
+</script></body></html>
