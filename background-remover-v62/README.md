@@ -1,0 +1,1 @@
+V6.2 beta: explicit float-probability bilinear mask upscaling, continuous low-alpha taper, wider local background sampling, conservative edge-aware alpha smoothing. Same AI weights and CPU default. No browser quality or commercial license verification. V6.1 untouched.
