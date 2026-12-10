@@ -265,7 +265,18 @@ let qrInstance=null;
     let payload;
     try { payload = qrPayload(); } catch (err) { alert(err.message); return; }
     $("qrcode").innerHTML = "";
-    qrInstance = new QRCode($("qrcode"), {text:payload,width:220,height:220,colorDark:$("qrDark").value,colorLight:$("qrLight").value,correctLevel:QRCode.CorrectLevel.H});
+    try {
+      const scratch=document.createElement("div");
+      qrInstance=new QRCode(scratch,{text:payload,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
+      const model=qrInstance._oQRCode,n=model.getModuleCount();
+      const canvas=document.createElement("canvas");canvas.width=canvas.height=(n+8)*Math.ceil(1024/(n+8));
+      canvas.style.cssText="width:220px;max-width:100%;height:auto;image-rendering:pixelated";
+      const ctx=canvas.getContext("2d"),step=canvas.width/(n+8);
+      ctx.fillStyle=$("qrLight").value;ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle=$("qrDark").value;
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(model.isDark(r,c))ctx.fillRect((c+4)*step,(r+4)*step,step,step);
+      canvas.dataset.modules=String(n+8);$("qrcode").appendChild(canvas);
+    } catch(err){qrInstance=null;alert("Could not generate QR code: "+err.message);return;}
     requestAnimationFrame(() => requestAnimationFrame(() => refreshMockups(false)));
   }
   $("qrType").addEventListener("change", renderQrFields);
@@ -321,7 +332,7 @@ let qrInstance=null;
   }
   function placeQr(ctx,qr,x,y,size){
     if(!qr) return;
-    ctx.save();ctx.fillStyle="#ffffff";ctx.shadowColor="rgba(0,0,0,.14)";ctx.shadowBlur=12;ctx.fillRect(x-9,y-9,size+18,size+18);ctx.shadowColor="transparent";ctx.drawImage(qr,x,y,size,size);ctx.restore();
+    ctx.save();ctx.fillStyle="#ffffff";ctx.shadowColor="rgba(0,0,0,.14)";ctx.shadowBlur=12;ctx.fillRect(x-9,y-9,size+18,size+18);ctx.shadowColor="transparent";const modules=Number(qr.dataset.modules)||1;const step=Math.max(3,Math.floor(size/modules));const exact=modules*step;ctx.imageSmoothingEnabled=false;ctx.drawImage(qr,Math.round(x+(size-exact)/2),Math.round(y+(size-exact)/2),exact,exact);ctx.restore();
   }
   function shadeColor(hex,percent){const n=parseInt(hex.slice(1),16),t=percent<0?0:255,p=Math.abs(percent)/100,R=n>>16,G=n>>8&255,B=n&255;return "rgb("+Math.round((t-R)*p+R)+","+Math.round((t-G)*p+G)+","+Math.round((t-B)*p+B)+")";}
   function refreshMockups(showMessage=false){
