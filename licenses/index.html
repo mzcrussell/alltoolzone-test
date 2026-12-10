@@ -139,8 +139,8 @@ footer a{color:#9ed8ff}
 
 <header>
 <nav>
-<a class="brand" href="../">AllToolZone</a>
-<a href="../">Back to Home</a>
+<a class="brand" href="../homepage-v83/batch8/">AllToolZone</a>
+<a href="../homepage-v83/batch8/">Back to Test Homepage</a>
 </nav>
 
 <div class="hero">
@@ -155,7 +155,7 @@ open-source communities behind AllToolZone.</p>
 
 <div class="notice">
 <strong>License Review in Progress</strong><br>
-This page is a preliminary attribution record.
+This page is a preliminary attribution and license review record.
 Commercial-use permissions and redistribution
 requirements are still being reviewed.
 This page does not grant additional rights
@@ -281,6 +281,43 @@ models, software runtimes or generated audio.
 These permissions are being reviewed separately.</p>
 </section>
 
+
+<section>
+<h2>AI Background Remover — Model Credits</h2>
+<p>The V7.1 release candidate offers a general background-removal workflow with optional experimental model modes. Model-repository metadata is useful evidence of licensing, but does not by itself complete a commercial deployment audit.</p>
+<div class="table-wrap"><table><thead><tr><th>Model / export</th><th>Credit and published license information</th><th>Review status</th></tr></thead><tbody>
+<tr><td>BiRefNet Lite web ONNX export (general model)</td><td><a href="https://huggingface.co/clevr-tools/birefnet-lite-web" target="_blank" rel="noopener noreferrer">clevr-tools / birefnet-lite-web</a> credits the original BiRefNet_lite authors and labels the export MIT. The page lists the 512-pixel WASM fallback file.</td><td>Published model-card information found; check upstream NOTICE, bundled runtime, fetched model version and distribution obligations before launch.</td></tr>
+<tr><td>BiRefNet Lite Matting (experimental)</td><td><a href="https://huggingface.co/FixedSeed/lattice-vision" target="_blank" rel="noopener noreferrer">FixedSeed / lattice-vision</a> identifies BiRefNet Lite Matting weights and points to the original authors' MIT license.</td><td>Source terms identified; confirm the exact file used and associated notices.</td></tr>
+<tr><td>MODNet (experimental portrait)</td><td><a href="https://huggingface.co/onnx-community/modnet-webnn" target="_blank" rel="noopener noreferrer">onnx-community / modnet-webnn</a> currently labels its repository Apache-2.0.</td><td>Repository license information identified; exact deployed file, upstream rights and notices require checking.</td></tr>
+</tbody></table></div>
+<p><strong>Important:</strong> Optional models may have different upstream copyright holders or dependencies. A project's model-card license does not automatically verify every redistributed library or package.</p>
+</section>
+
+<section>
+<h2>V9.0 Licensing Review Register</h2>
+<p>Reviewed against the linked V7.1 Background Remover and V8.0 AI Voice test versions. Review updated 10 December 2026. These labels describe the <em>documentation review</em>, not permission to deploy.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Current evidence</th><th>Outstanding action</th></tr></thead><tbody>
+<tr><td>Kokoro premium English voices</td><td><a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener noreferrer">Original Kokoro-82M model repository</a> lists Apache-2.0.</td><td>Match the exact ONNX/voice files and preserve any license and notice files.</td></tr>
+<tr><td>Indic Tiny TTS voices</td><td><a href="https://huggingface.co/sulabhkatiyar" target="_blank" rel="noopener noreferrer">Maintainer's model collection</a> and language-specific model cards provide separate licensing details.</td><td>Audit each deployed language and voice, its weights, training-data attribution and bundled code; do not assume one license covers all variants.</td></tr>
+<tr><td>Piper international voices</td><td>Voice model cards and dataset information vary by language and speaker.</td><td>Record exact downloaded model IDs/revisions, model licenses, dataset attributions and software notice requirements separately.</td></tr>
+<tr><td>Background Remover ONNX models</td><td>Links and current repository license metadata recorded above.</td><td>Confirm production model file URLs, license copies, upstream ownership and WebAssembly/WebGPU runtime dependencies.</td></tr>
+<tr><td>Third-party browser libraries</td><td>Project homepages recorded below.</td><td>Inventory exact versions, licenses and distribution notices, including MP3 encoding and image/PDF/QR tool dependencies.</td></tr>
+</tbody></table></div>
+<p><strong>Release gate:</strong> Commercial-use and advertising deployment decisions must not be based solely on this credits page. Keep the public status as “review pending” until the exact components and their obligations have been checked.</p>
+</section>
+
+<section>
+<h2>Attribution &amp; Rights Checklist</h2>
+<ul>
+<li>Identify exact model files, version or revision hashes, and authors for every available AI mode.</li>
+<li>Review code, model weights, model voicepacks, training datasets and generated-output terms as separate items where applicable.</li>
+<li>Retain all required original license texts, copyright acknowledgments and NOTICE files; include source availability or other obligations if a license requires it.</li>
+<li>Check any commercial-use, attribution, redistribution, trademark, privacy and acceptable-use conditions applicable to the actual implementation.</li>
+<li>Re-check this register when dependencies or AI models are replaced or updated.</li>
+</ul>
+<p>For corrections or rights-holder concerns, please use the Contact page once a verified support address is published. We do not list an unconfirmed email address here.</p>
+</section>
+
 <section>
 <h2>Third-party Software</h2>
 
@@ -361,7 +398,7 @@ to the development of AllToolZone.</p>
 <strong>AllToolZone</strong>
 <p>Powerful Tools. Endless Possibilities.</p>
 <p>&copy; 2026 AllToolZone.</p>
-<a href="../">Return to Home</a>
+<a href="../homepage-v83/batch8/">Return to Test Homepage</a>
 </footer>
 
 </body>
