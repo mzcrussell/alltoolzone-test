@@ -1,0 +1,51 @@
+{
+  "status": "draft-not-for-indexing",
+  "productionOrigin": "https://alltoolzone.com",
+  "paths": [
+    "/",
+    "/tools/qr-code-studio/",
+    "/tools/qr-scanner/",
+    "/tools/image-resizer/",
+    "/tools/password-generator/",
+    "/tools/word-counter/",
+    "/tools/base64-converter/",
+    "/tools/url-slug-generator/",
+    "/tools/random-number-picker/",
+    "/tools/text-case-converter/",
+    "/tools/json-formatter/",
+    "/tools/percentage-calculator/",
+    "/tools/url-encoder-decoder/",
+    "/tools/image-format-converter/",
+    "/tools/age-calculator/",
+    "/tools/gpa-calculator/",
+    "/tools/vat-calculator/",
+    "/tools/loan-emi-calculator/",
+    "/tools/typing-speed-test/",
+    "/tools/pdf-toolkit/",
+    "/tools/resume-builder/",
+    "/tools/social-media-resizer/",
+    "/tools/invoice-generator/",
+    "/tools/heic-to-jpg/",
+    "/tools/barcode-generator/",
+    "/tools/json-csv-converter/",
+    "/tools/password-strength-checker/",
+    "/about/",
+    "/contact/",
+    "/privacy/",
+    "/terms/",
+    "/licenses/"
+  ],
+  "pendingAI": [
+    "/tools/background-eraser/",
+    "/tools/text-to-speech/"
+  ],
+  "robotsProduction": "User-agent: *\nAllow: /\nSitemap: https://alltoolzone.com/sitemap.xml\n",
+  "requirements": [
+    "Verify all paths return 200 before generating live sitemap",
+    "Preserve existing legacy URLs and hash routes",
+    "Remove noindex only from approved production pages",
+    "Keep test pages noindex",
+    "AI paths require commercial license clearance",
+    "Production backup branch: backup-pre-v9-2026-12-11"
+  ]
+}
