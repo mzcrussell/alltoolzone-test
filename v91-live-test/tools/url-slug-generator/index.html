@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>URL Slug Generator | AllToolZone</title><meta name="description" content="Turn titles into clean URL-friendly slugs."><style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --line: #e6eaf0;
+      --surface: #ffffff;
+      --page: #f5f7fb;
+      --brand: #6258e8;
+      --brand-dark: #4b42c8;
+      --teal: #13a89e;
+      --radius: 20px;
+      --shadow: 0 12px 35px rgba(25, 35, 65, .07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--page);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92);
+      border-bottom: 1px solid rgba(230,234,240,.9); backdrop-filter: blur(14px);
+    }
+    .nav { min-height: 72px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:850; letter-spacing:-.6px; font-size:1.15rem; white-space:nowrap; }
+    .brand-mark { display:grid; place-items:center; width:39px; height:39px; color:white; border-radius:13px; background:linear-gradient(135deg,#766cff,#24b8ad); box-shadow:0 7px 16px #6258e833; }
+    .brand small { display:block; color:var(--muted); font-size:.67rem; font-weight:600; letter-spacing:.3px; margin-top:-4px; }
+    .nav-links { display:flex; align-items:center; gap:8px; }
+    .nav-links a { text-decoration:none; color:#475467; padding:9px 12px; border-radius:10px; font-size:.9rem; font-weight:650; }
+    .nav-links a:hover { background:#f0efff; color:var(--brand); }
+    .menu-toggle { display:none; border:1px solid var(--line); background:white; border-radius:10px; padding:8px 12px; }
+    .hero { padding:66px 0 38px; text-align:center; background:radial-gradient(ellipse at 50% 0%,#e8e7ff 0,transparent 62%); }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; border:1px solid #dedcff; color:var(--brand-dark); background:#f2f1ff; padding:6px 12px; border-radius:999px; font-size:.78rem; font-weight:750; }
+    .hero h1 { max-width:780px; margin:18px auto 12px; font-size:clamp(2.25rem,5vw,4rem); line-height:1.08; letter-spacing:-2px; }
+    .gradient-text { background:linear-gradient(100deg,#6258e8,#13a89e); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .hero p { max-width:650px; margin:0 auto; color:var(--muted); font-size:1.06rem; }
+    .search-wrap { max-width:590px; margin:26px auto 0; position:relative; }
+    .search-wrap input { width:100%; padding:16px 18px 16px 48px; border:1px solid #dfe3ed; border-radius:15px; background:white; box-shadow:var(--shadow); outline:none; }
+    .search-wrap input:focus { border-color:var(--brand); box-shadow:0 0 0 4px #6258e81a; }
+    .search-icon { position:absolute; left:17px; top:12px; font-size:1.2rem; color:#98a2b3; }
+    .ad-slot { min-height:90px; margin:24px auto; display:flex; align-items:center; justify-content:center; border:1px dashed #cbd2df; border-radius:14px; background:#fbfcff; color:#98a2b3; font-size:.75rem; text-align:center; padding:12px; }
+    .ad-slot span { max-width:500px; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:16px; margin:35px 0 18px; }
+    .section-head h2 { margin:0; font-size:1.45rem; letter-spacing:-.5px; }
+    .section-head p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
+    .tool-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; }
+    .tool-card { border:1px solid var(--line); background:white; border-radius:17px; padding:18px; text-align:left; cursor:pointer; box-shadow:0 3px 12px #1b2a4a08; transition:.2s ease; color:var(--ink); }
+    .tool-card:hover { transform:translateY(-3px); border-color:#c9c5ff; box-shadow:var(--shadow); }
+    .tool-icon { display:grid; place-items:center; width:43px; height:43px; border-radius:13px; background:#f0efff; font-size:1.35rem; margin-bottom:13px; }
+    .tool-card:nth-child(3n+2) .tool-icon { background:#e8faf7; }
+    .tool-card:nth-child(3n+3) .tool-icon { background:#fff3e8; }
+    .tool-card strong { display:block; font-size:.98rem; }
+    .tool-card small { display:block; color:var(--muted); margin-top:5px; line-height:1.45; }
+    .tool-section { scroll-margin-top:95px; margin:24px 0; }
+    .panel { scroll-margin-top:95px; display:none; background:white; border:1px solid var(--line); border-radius:var(--radius); padding:clamp(20px,4vw,32px); box-shadow:var(--shadow); }
+    .panel.active { display:block; }
+    .panel h2 { margin:0 0 5px; font-size:1.5rem; letter-spacing:-.5px; }
+    .panel-intro { margin:0 0 22px; color:var(--muted); }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .field { display:flex; flex-direction:column; gap:7px; }
+    .field.full { grid-column:1/-1; }
+    label { font-size:.88rem; font-weight:700; color:#344054; }
+    input:not([type="checkbox"]):not([type="color"]), textarea, select {
+      width:100%; border:1px solid #d8deea; border-radius:11px; padding:12px 13px; color:var(--ink); background:white; outline:none;
+    }
+    input:focus, textarea:focus, select:focus { border-color:var(--brand); box-shadow:0 0 0 3px #6258e81a; }
+    textarea { min-height:110px; resize:vertical; }
+    input[type="color"] { width:48px; height:42px; border:1px solid var(--line); border-radius:9px; background:white; padding:4px; }
+    input[type="range"] { width:100%; accent-color:var(--brand); }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .btn { border:0; border-radius:11px; padding:11px 17px; background:var(--brand); color:white; cursor:pointer; font-weight:750; }
+    .btn:hover { background:var(--brand-dark); }
+    .btn.secondary { color:#344054; background:#f0f2f6; }
+    .btn.secondary:hover { background:#e5e8ef; }
+    .btn.teal { background:#0e9388; }
+    .result { margin-top:17px; padding:15px; border:1px solid #e4e7ec; border-radius:13px; background:#fafbff; overflow-wrap:anywhere; }
+    .qr-layout { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:22px; align-items:start; }
+    .qr-type-choices { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:7px; }
+    .qr-type-choice { min-height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; border:1px solid var(--line); border-radius:12px; background:#fff; color:#475467; cursor:pointer; font-size:1.2rem; }
+    .qr-type-choice span { font-size:.75rem; font-weight:750; }
+    .qr-type-choice:hover,.qr-type-choice.active { border-color:var(--brand); background:#f1f0ff; color:var(--brand-dark); }
+    .qr-preview { text-align:center; border:1px solid var(--line); border-radius:16px; padding:20px; background:#fbfcff; }
+    #qrcode { display:inline-block; min-height:220px; min-width:220px; padding:10px; background:white; border-radius:10px; }
+    #qrcode img, #qrcode canvas { max-width:100%; height:auto; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:15px; }
+    .stat { background:#f7f8fc; border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; }
+    .stat strong { display:block; font-size:1.35rem; }
+    .stat span { color:var(--muted); font-size:.75rem; }
+    .check-row { display:flex; flex-wrap:wrap; gap:15px; margin-top:10px; }
+    .check-row label { display:flex; align-items:center; gap:7px; font-weight:550; }
+    .check-row input { accent-color:var(--brand); }
+    .mockup-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px; }
+    .mockup-card { border:1px solid var(--line); border-radius:16px; background:#f9faff; padding:12px; text-align:center; }
+    .mockup-card canvas { width:100%; max-width:310px; height:auto; border-radius:12px; display:block; margin:auto; background:#eef1f8; }
+    .mockup-card h3 { margin:10px 0 2px; font-size:1rem; }
+    .mockup-card p { color:var(--muted); font-size:.8rem; margin:0 0 8px; }
+    .qr-mockup-section { margin-top:28px; padding-top:22px; border-top:1px solid var(--line); }
+    .qr-mockup-section h3 { margin:0 0 8px; font-size:1.2rem; }
+    .mockup-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .tool-output { min-height:44px; padding:12px; border:1px solid var(--line); background:#fafbff; border-radius:10px; overflow-wrap:anywhere; }
+    @media (max-width:620px) { .mockup-grid { grid-template-columns:1fr; } .mockup-controls { grid-template-columns:1fr; } }
+    .info-section { margin:42px 0; padding:28px; background:white; border:1px solid var(--line); border-radius:var(--radius); }
+    .info-section h2 { margin-top:0; }
+    .info-section p, .info-section li { color:#596579; }
+    .footer { margin-top:55px; background:#111a2d; color:#e8edf7; padding:38px 0 25px; }
+    .footer-inner { display:flex; justify-content:space-between; gap:25px; flex-wrap:wrap; }
+    .footer p { color:#aab5c8; max-width:520px; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+    .footer a { color:#d7dded; text-decoration:none; font-size:.9rem; }
+    .footer a:hover { color:white; text-decoration:underline; }
+    .copyright { border-top:1px solid #344056; margin-top:25px; padding-top:18px; color:#aab5c8; font-size:.82rem; }
+    .notice { color:var(--muted); font-size:.82rem; margin-top:12px; }
+    .hidden { display:none !important; }
+    #reader { max-width:500px; margin:15px auto; }
+    .policy { display:none; }
+    .policy:target { display:block; }
+    @media (max-width:850px) {
+      .tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .nav { flex-wrap:wrap; padding:12px 0; }
+      .nav-links { display:none; width:100%; flex-direction:column; align-items:stretch; padding:8px 0; }
+      .nav-links.open { display:flex; }
+      .nav-links a { padding:10px; }
+      .menu-toggle { display:block; }
+    }
+    @media (max-width:620px) {
+      .wrap { width:min(100% - 24px,1120px); }
+      .hero { padding:48px 0 25px; }
+      .hero h1 { letter-spacing:-1.2px; }
+      .tool-grid { gap:10px; }
+      .tool-card { padding:14px; }
+      .form-grid, .qr-layout { grid-template-columns:1fr; }
+      .qr-type-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .section-head { align-items:start; flex-direction:column; }
+    }
+
+    .tool-card[aria-pressed="true"] { border-color:var(--brand); box-shadow:0 0 0 3px #6258e81a; }
+    .preview-paper { background:#fff; color:#172033; border:1px solid #dfe3ed; border-radius:12px; padding:24px; max-width:760px; margin:18px auto; box-shadow:0 8px 25px #17203312; }
+    .preview-paper h2,.preview-paper h3 { color:#172033; }
+    .preview-paper .muted { color:#667085; }
+    .tool-output img { max-width:100%; height:auto; }
+    .tool-output canvas,.tool-output svg { max-width:100%; height:auto; }
+    .inline-note { padding:12px 14px; background:#f5f7fb; border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:.86rem; }
+    @media print { body * { visibility:hidden !important; } body[data-print-target="resume"] #resumePreview, body[data-print-target="resume"] #resumePreview *, body[data-print-target="invoice"] #invoicePreview, body[data-print-target="invoice"] #invoicePreview * { visibility:visible !important; } body[data-print-target="resume"] #resumePreview, body[data-print-target="invoice"] #invoicePreview { position:absolute; inset:0; width:100%; max-width:none; box-shadow:none; border:0; } }
+  
+body{background:#f6f7fb}.standalone{max-width:850px;margin:auto;padding:24px 16px}.standalone .panel{display:block!important;position:static;background:white;padding:24px;border:1px solid #dfe3ed;border-radius:16px}.standalone nav{display:flex;justify-content:space-between;margin-bottom:24px}.standalone aside{background:white;border-radius:16px;padding:20px;margin-top:20px}</style><link rel="canonical" href="https://alltoolzone.com/tools/url-slug-generator/"><link rel="stylesheet" href="../../assets/premium-v91.css"></head><body class="atz-premium"><header class="atz-brand"><a href="../../">AllToolZone</a><a href="../../">All tools</a></header><div class="atz-hero"><span class="atz-pill">FREE ONLINE TOOL</span><h1>URL Slug Generator</h1><p>Smart Tools. Simple Solutions.</p></div><main class="standalone"><nav><strong>✦ AllToolZone</strong><a href="../../">← All tools</a></nav><section class="panel active" id="panel-slug">
+      <h2>URL Slug Generator</h2><p class="panel-intro">Create a readable, URL-friendly slug from a page title or heading.</p>
+      <div class="field"><label for="slugInput">Article title</label><input id="slugInput" placeholder="How to Build a Better Website in 2026"></div>
+      <div class="field" style="margin-top:16px"><label for="slugOutput">Generated slug</label><input id="slugOutput" readonly></div>
+      <div class="actions"><button class="btn" id="makeSlug">Generate slug</button><button class="btn secondary" id="copySlug">Copy slug</button></div>
+    </section><aside><h2>How to use</h2><p>Turn titles into clean URL-friendly slugs. Enter the requested values and use the tool controls to get your result.</p><h2>Privacy</h2><p>Input is processed in your browser.</p></aside><p>AllToolZone · Test preview</p></main><script>const $=id=>document.getElementById(id);
+// Slug generator
+  function makeSlug() {
+    const slug=$("slugInput").value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").replace(/-{2,}/g,"-");
+    $("slugOutput").value=slug;
+  }
+  $("makeSlug").addEventListener("click", makeSlug);
+  $("slugInput").addEventListener("input", makeSlug);
+  $("copySlug").addEventListener("click", async () => {
+    if (!$("slugOutput").value) return alert("Enter a title first.");
+    try { await navigator.clipboard.writeText($("slugOutput").value); alert("Slug copied."); } catch { alert("Clipboard access is unavailable."); }
+  });
+
+  </script><footer class="atz-footer">AllToolZone · Smart Tools. Simple Solutions.</footer></body></html>
