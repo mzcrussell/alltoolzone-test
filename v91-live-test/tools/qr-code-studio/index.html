@@ -1,0 +1,354 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>QR Code Studio | AllToolZone</title><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script><style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --line: #e6eaf0;
+      --surface: #ffffff;
+      --page: #f5f7fb;
+      --brand: #6258e8;
+      --brand-dark: #4b42c8;
+      --teal: #13a89e;
+      --radius: 20px;
+      --shadow: 0 12px 35px rgba(25, 35, 65, .07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--page);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92);
+      border-bottom: 1px solid rgba(230,234,240,.9); backdrop-filter: blur(14px);
+    }
+    .nav { min-height: 72px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:850; letter-spacing:-.6px; font-size:1.15rem; white-space:nowrap; }
+    .brand-mark { display:grid; place-items:center; width:39px; height:39px; color:white; border-radius:13px; background:linear-gradient(135deg,#766cff,#24b8ad); box-shadow:0 7px 16px #6258e833; }
+    .brand small { display:block; color:var(--muted); font-size:.67rem; font-weight:600; letter-spacing:.3px; margin-top:-4px; }
+    .nav-links { display:flex; align-items:center; gap:8px; }
+    .nav-links a { text-decoration:none; color:#475467; padding:9px 12px; border-radius:10px; font-size:.9rem; font-weight:650; }
+    .nav-links a:hover { background:#f0efff; color:var(--brand); }
+    .menu-toggle { display:none; border:1px solid var(--line); background:white; border-radius:10px; padding:8px 12px; }
+    .hero { padding:66px 0 38px; text-align:center; background:radial-gradient(ellipse at 50% 0%,#e8e7ff 0,transparent 62%); }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; border:1px solid #dedcff; color:var(--brand-dark); background:#f2f1ff; padding:6px 12px; border-radius:999px; font-size:.78rem; font-weight:750; }
+    .hero h1 { max-width:780px; margin:18px auto 12px; font-size:clamp(2.25rem,5vw,4rem); line-height:1.08; letter-spacing:-2px; }
+    .gradient-text { background:linear-gradient(100deg,#6258e8,#13a89e); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .hero p { max-width:650px; margin:0 auto; color:var(--muted); font-size:1.06rem; }
+    .search-wrap { max-width:590px; margin:26px auto 0; position:relative; }
+    .search-wrap input { width:100%; padding:16px 18px 16px 48px; border:1px solid #dfe3ed; border-radius:15px; background:white; box-shadow:var(--shadow); outline:none; }
+    .search-wrap input:focus { border-color:var(--brand); box-shadow:0 0 0 4px #6258e81a; }
+    .search-icon { position:absolute; left:17px; top:12px; font-size:1.2rem; color:#98a2b3; }
+    .ad-slot { min-height:90px; margin:24px auto; display:flex; align-items:center; justify-content:center; border:1px dashed #cbd2df; border-radius:14px; background:#fbfcff; color:#98a2b3; font-size:.75rem; text-align:center; padding:12px; }
+    .ad-slot span { max-width:500px; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:16px; margin:35px 0 18px; }
+    .section-head h2 { margin:0; font-size:1.45rem; letter-spacing:-.5px; }
+    .section-head p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
+    .tool-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; }
+    .tool-card { border:1px solid var(--line); background:white; border-radius:17px; padding:18px; text-align:left; cursor:pointer; box-shadow:0 3px 12px #1b2a4a08; transition:.2s ease; color:var(--ink); }
+    .tool-card:hover { transform:translateY(-3px); border-color:#c9c5ff; box-shadow:var(--shadow); }
+    .tool-icon { display:grid; place-items:center; width:43px; height:43px; border-radius:13px; background:#f0efff; font-size:1.35rem; margin-bottom:13px; }
+    .tool-card:nth-child(3n+2) .tool-icon { background:#e8faf7; }
+    .tool-card:nth-child(3n+3) .tool-icon { background:#fff3e8; }
+    .tool-card strong { display:block; font-size:.98rem; }
+    .tool-card small { display:block; color:var(--muted); margin-top:5px; line-height:1.45; }
+    .tool-section { scroll-margin-top:95px; margin:24px 0; }
+    .panel { scroll-margin-top:95px; display:none; background:white; border:1px solid var(--line); border-radius:var(--radius); padding:clamp(20px,4vw,32px); box-shadow:var(--shadow); }
+    .panel.active { display:block; }
+    .panel h2 { margin:0 0 5px; font-size:1.5rem; letter-spacing:-.5px; }
+    .panel-intro { margin:0 0 22px; color:var(--muted); }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .field { display:flex; flex-direction:column; gap:7px; }
+    .field.full { grid-column:1/-1; }
+    label { font-size:.88rem; font-weight:700; color:#344054; }
+    input:not([type="checkbox"]):not([type="color"]), textarea, select {
+      width:100%; border:1px solid #d8deea; border-radius:11px; padding:12px 13px; color:var(--ink); background:white; outline:none;
+    }
+    input:focus, textarea:focus, select:focus { border-color:var(--brand); box-shadow:0 0 0 3px #6258e81a; }
+    textarea { min-height:110px; resize:vertical; }
+    input[type="color"] { width:48px; height:42px; border:1px solid var(--line); border-radius:9px; background:white; padding:4px; }
+    input[type="range"] { width:100%; accent-color:var(--brand); }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .btn { border:0; border-radius:11px; padding:11px 17px; background:var(--brand); color:white; cursor:pointer; font-weight:750; }
+    .btn:hover { background:var(--brand-dark); }
+    .btn.secondary { color:#344054; background:#f0f2f6; }
+    .btn.secondary:hover { background:#e5e8ef; }
+    .btn.teal { background:#0e9388; }
+    .result { margin-top:17px; padding:15px; border:1px solid #e4e7ec; border-radius:13px; background:#fafbff; overflow-wrap:anywhere; }
+    .qr-layout { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:22px; align-items:start; }
+    .qr-type-choices { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:7px; }
+    .qr-type-choice { min-height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; border:1px solid var(--line); border-radius:12px; background:#fff; color:#475467; cursor:pointer; font-size:1.2rem; }
+    .qr-type-choice span { font-size:.75rem; font-weight:750; }
+    .qr-type-choice:hover,.qr-type-choice.active { border-color:var(--brand); background:#f1f0ff; color:var(--brand-dark); }
+    .qr-preview { text-align:center; border:1px solid var(--line); border-radius:16px; padding:20px; background:#fbfcff; }
+    #qrcode { display:inline-block; min-height:220px; min-width:220px; padding:10px; background:white; border-radius:10px; }
+    #qrcode img, #qrcode canvas { max-width:100%; height:auto; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:15px; }
+    .stat { background:#f7f8fc; border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; }
+    .stat strong { display:block; font-size:1.35rem; }
+    .stat span { color:var(--muted); font-size:.75rem; }
+    .check-row { display:flex; flex-wrap:wrap; gap:15px; margin-top:10px; }
+    .check-row label { display:flex; align-items:center; gap:7px; font-weight:550; }
+    .check-row input { accent-color:var(--brand); }
+    .mockup-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px; }
+    .mockup-card { border:1px solid var(--line); border-radius:16px; background:#f9faff; padding:12px; text-align:center; }
+    .mockup-card canvas { width:100%; max-width:310px; height:auto; border-radius:12px; display:block; margin:auto; background:#eef1f8; }
+    .mockup-card h3 { margin:10px 0 2px; font-size:1rem; }
+    .mockup-card p { color:var(--muted); font-size:.8rem; margin:0 0 8px; }
+    .qr-mockup-section { margin-top:28px; padding-top:22px; border-top:1px solid var(--line); }
+    .qr-mockup-section h3 { margin:0 0 8px; font-size:1.2rem; }
+    .mockup-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .tool-output { min-height:44px; padding:12px; border:1px solid var(--line); background:#fafbff; border-radius:10px; overflow-wrap:anywhere; }
+    @media (max-width:620px) { .mockup-grid { grid-template-columns:1fr; } .mockup-controls { grid-template-columns:1fr; } }
+    .info-section { margin:42px 0; padding:28px; background:white; border:1px solid var(--line); border-radius:var(--radius); }
+    .info-section h2 { margin-top:0; }
+    .info-section p, .info-section li { color:#596579; }
+    .footer { margin-top:55px; background:#111a2d; color:#e8edf7; padding:38px 0 25px; }
+    .footer-inner { display:flex; justify-content:space-between; gap:25px; flex-wrap:wrap; }
+    .footer p { color:#aab5c8; max-width:520px; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+    .footer a { color:#d7dded; text-decoration:none; font-size:.9rem; }
+    .footer a:hover { color:white; text-decoration:underline; }
+    .copyright { border-top:1px solid #344056; margin-top:25px; padding-top:18px; color:#aab5c8; font-size:.82rem; }
+    .notice { color:var(--muted); font-size:.82rem; margin-top:12px; }
+    .hidden { display:none !important; }
+    #reader { max-width:500px; margin:15px auto; }
+    .policy { display:none; }
+    .policy:target { display:block; }
+    @media (max-width:850px) {
+      .tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .nav { flex-wrap:wrap; padding:12px 0; }
+      .nav-links { display:none; width:100%; flex-direction:column; align-items:stretch; padding:8px 0; }
+      .nav-links.open { display:flex; }
+      .nav-links a { padding:10px; }
+      .menu-toggle { display:block; }
+    }
+    @media (max-width:620px) {
+      .wrap { width:min(100% - 24px,1120px); }
+      .hero { padding:48px 0 25px; }
+      .hero h1 { letter-spacing:-1.2px; }
+      .tool-grid { gap:10px; }
+      .tool-card { padding:14px; }
+      .form-grid, .qr-layout { grid-template-columns:1fr; }
+      .qr-type-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .section-head { align-items:start; flex-direction:column; }
+    }
+
+    .tool-card[aria-pressed="true"] { border-color:var(--brand); box-shadow:0 0 0 3px #6258e81a; }
+    .preview-paper { background:#fff; color:#172033; border:1px solid #dfe3ed; border-radius:12px; padding:24px; max-width:760px; margin:18px auto; box-shadow:0 8px 25px #17203312; }
+    .preview-paper h2,.preview-paper h3 { color:#172033; }
+    .preview-paper .muted { color:#667085; }
+    .tool-output img { max-width:100%; height:auto; }
+    .tool-output canvas,.tool-output svg { max-width:100%; height:auto; }
+    .inline-note { padding:12px 14px; background:#f5f7fb; border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:.86rem; }
+    @media print { body * { visibility:hidden !important; } body[data-print-target="resume"] #resumePreview, body[data-print-target="resume"] #resumePreview *, body[data-print-target="invoice"] #invoicePreview, body[data-print-target="invoice"] #invoicePreview * { visibility:visible !important; } body[data-print-target="resume"] #resumePreview, body[data-print-target="invoice"] #invoicePreview { position:absolute; inset:0; width:100%; max-width:none; box-shadow:none; border:0; } }
+  
+.standalone{max-width:1100px;margin:auto;padding:24px 16px}.standalone .panel{display:block!important;position:static;background:white;padding:24px;border:1px solid #dfe3ed;border-radius:16px}.standalone nav{display:flex;justify-content:space-between;margin-bottom:24px}</style><link rel="canonical" href="https://alltoolzone.com/tools/qr-code-studio/"><link rel="stylesheet" href="../../assets/premium-v91.css"></head><body class="atz-premium"><header class="atz-brand"><a href="../../">AllToolZone</a><a href="../../">All tools</a></header><div class="atz-hero"><span class="atz-pill">FREE ONLINE TOOL</span><h1>QR Code Studio</h1><p>Smart Tools. Simple Solutions.</p></div><main class="standalone"><nav><strong>✦ AllToolZone</strong><div style="display:flex;gap:16px;flex-wrap:wrap"><a href="../../">← All tools</a></div></nav><section class="panel active" id="panel-qr" aria-labelledby="activeHeading">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2>QR Code Studio</h2><a href="../qr-scanner/" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;background:#6254e8;color:white;border-radius:10px;font-weight:700;text-decoration:none;min-height:44px;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M4 12h16"/></svg>Scan QR Code</a></div><p class="panel-intro">Create a downloadable QR code for a website, WhatsApp chat, phone number, Wi-Fi network or contact card.</p>
+      <div class="qr-layout">
+        <div>
+          <div class="field"><label>What kind of QR code do you want?</label>
+            <div class="qr-type-choices" role="group" aria-label="Choose QR code type">
+              <button type="button" class="qr-type-choice active" data-qr-type="url">🌐<span>Website</span></button>
+              <button type="button" class="qr-type-choice" data-qr-type="phone">📞<span>Phone</span></button>
+              <button type="button" class="qr-type-choice" data-qr-type="whatsapp">💬<span>WhatsApp</span></button>
+              <button type="button" class="qr-type-choice" data-qr-type="wifi">📶<span>Wi-Fi</span></button>
+              <button type="button" class="qr-type-choice" data-qr-type="vcard">👤<span>vCard</span></button>
+            </div>
+            <select id="qrType" class="hidden" aria-label="QR code type">
+              <option value="url">Website or URL</option><option value="phone">Phone call</option><option value="whatsapp">WhatsApp</option><option value="wifi">Wi-Fi network</option><option value="vcard">Contact card (vCard)</option>
+            </select>
+          </div>
+          <div id="qrFields" class="form-grid" style="margin-top:15px"></div>
+          <div class="form-grid" style="margin-top:15px">
+            <div class="field"><label for="qrDark">QR color</label><input type="color" id="qrDark" value="#172033"></div>
+            <div class="field"><label for="qrLight">Background color</label><input type="color" id="qrLight" value="#ffffff"></div>
+          </div>
+          <div class="actions"><button class="btn" id="makeQr">Generate QR code</button><button class="btn secondary" id="resetQr">Reset</button></div>
+          <p class="notice">Tip: Test your QR code with a phone before printing it. Use strong contrast for reliable scanning.</p>
+        </div>
+        <div class="qr-preview"><div id="qrcode" aria-label="QR code preview"></div><div class="actions" style="justify-content:center"><button class="btn" id="downloadQr">Download PNG</button></div></div>
+      </div>
+      <div class="qr-mockup-section">
+        <h3>Product Mockup Preview</h3>
+        <p class="panel-intro">See your generated QR code on products instantly. Adjust the product colour, QR print size or preview background, then download an image.</p>
+        <div class="mockup-controls">
+          <div class="field"><label for="mockupColor">Product colour</label><input type="color" id="mockupColor" value="#f7f7f4"></div>
+          <div class="field"><label for="mockupQrSize">QR code size: <span id="mockupQrSizeValue">24%</span></label><input type="range" id="mockupQrSize" min="16" max="34" value="24"></div>
+          <div class="field"><label for="mockupBg">Preview background</label><select id="mockupBg"><option value="#edf1f8">Soft grey</option><option value="#ffffff">White</option><option value="#e9e5ff">Lavender</option><option value="#e2f4ef">Mint</option></select></div>
+        </div>
+        <div class="mockup-grid">
+          <div class="mockup-card"><canvas id="shirtMockup" width="700" height="600"></canvas><h3>T-Shirt</h3><p>Front chest print preview</p><button class="btn" data-download-mockup="shirtMockup">Download T-Shirt PNG</button></div>
+          <div class="mockup-card"><canvas id="capMockup" width="700" height="600"></canvas><h3>Baseball Cap</h3><p>Front panel print preview</p><button class="btn" data-download-mockup="capMockup">Download Cap PNG</button></div>
+          <div class="mockup-card"><canvas id="mugMockup" width="700" height="600"></canvas><h3>Coffee Mug</h3><p>Front side print preview</p><button class="btn" data-download-mockup="mugMockup">Download Mug PNG</button></div>
+        </div>
+        <p class="notice">Mockups are illustrative previews, not print-production templates. Scan the exported QR image before printing to verify it works at the intended size.</p>
+      </div>
+    </section><p>QR data is processed locally. Internet access is required to load the QR library.</p></main><script>const $=id=>document.getElementById(id);
+let qrInstance=null;
+// QR Code Studio
+  const qrFieldTemplates = {
+    url: '<div class="field full"><label for="qrUrl">Website or link URL</label><input id="qrUrl" type="url" placeholder="https://example.com"></div>',
+    whatsapp: '<div class="field full"><label for="qrWa">Your WhatsApp number (with country code)</label><input id="qrWa" type="tel" autocomplete="tel" placeholder="+880 1700 000000"><small class="notice">Enter the number connected to WhatsApp. Example: +8801700000000</small></div><div class="field full"><label for="qrMessage">Optional pre-filled message</label><input id="qrMessage" placeholder="Hello! I found your contact on your QR code."></div>',
+    phone: '<div class="field full"><label for="qrPhone">Your phone number (with country code)</label><input id="qrPhone" type="tel" autocomplete="tel" placeholder="+880 1700 000000"><small class="notice">When scanned, compatible phones can open the dialer with this number.</small></div>',
+    wifi: '<div class="field full"><label for="qrSsid">Wi-Fi network name (SSID)</label><input id="qrSsid" autocomplete="off" placeholder="My Home Wi-Fi"></div><div class="field full"><label for="qrWifiPass">Wi-Fi password</label><input id="qrWifiPass" type="password" autocomplete="new-password" placeholder="Enter your Wi-Fi password"></div><div class="field"><label for="qrEncryption">Network security</label><select id="qrEncryption"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No password (open network)</option></select></div><div class="field" style="justify-content:end"><label class="check-row"><input type="checkbox" id="qrWifiHidden"> Hidden network</label></div><small class="notice field full">Anyone who scans this code may be able to join your Wi-Fi. Only share it with people you trust.</small>',
+    vcard: '<div class="field"><label for="qrName">Full name *</label><input id="qrName" autocomplete="name" placeholder="Your full name"></div><div class="field"><label for="qrVPhone">Mobile / phone number</label><input id="qrVPhone" type="tel" autocomplete="tel" placeholder="+880 1700 000000"></div><div class="field"><label for="qrEmail">Email address</label><input id="qrEmail" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="qrOrg">Company / organization</label><input id="qrOrg" autocomplete="organization" placeholder="Company name (optional)"></div><div class="field"><label for="qrTitle">Job title</label><input id="qrTitle" placeholder="Your role (optional)"></div><div class="field"><label for="qrWebsite">Website</label><input id="qrWebsite" type="url" placeholder="https://yourwebsite.com"></div><div class="field full"><label for="qrAddress">Address (optional)</label><input id="qrAddress" autocomplete="street-address" placeholder="Street, city, country"></div>'
+  };
+  function renderQrFields() {
+    const type = $("qrType").value;
+    $("qrFields").innerHTML = qrFieldTemplates[type];
+    document.querySelectorAll("[data-qr-type]").forEach(button => button.classList.toggle("active", button.dataset.qrType === type));
+  }
+  document.querySelectorAll("[data-qr-type]").forEach(button => button.addEventListener("click", () => {
+    $("qrType").value = button.dataset.qrType;
+    renderQrFields();
+  }));
+  function vcardEscape(value) {
+    return String(value || "").replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+  }
+  function qrPayload() {
+    const type = $("qrType").value;
+    if (type === "url") {
+      const value = $("qrUrl").value.trim();
+      if (!value) throw Error("Enter a website URL.");
+      let url; try { url = new URL(value); } catch { throw Error("Enter a valid URL, including https://."); }
+      if (!["http:","https:"].includes(url.protocol)) throw Error("Only http and https URLs are supported.");
+      return url.href;
+    }
+    if (type === "whatsapp") {
+      const phone = $("qrWa").value.replace(/[^0-9]/g,"");
+      if (phone.length < 7 || phone.length > 15) throw Error("Enter a valid WhatsApp number with country code, e.g. +8801700000000.");
+      return "https://wa.me/" + phone + ($("qrMessage").value.trim() ? "?text=" + encodeURIComponent($("qrMessage").value.trim()) : "");
+    }
+    if (type === "phone") {
+      const phone = $("qrPhone").value.trim();
+      const digits = phone.replace(/[^0-9]/g,"");
+      if (digits.length < 7 || digits.length > 15) throw Error("Enter a valid phone number with country code.");
+      return "tel:" + phone.replace(/[^+0-9]/g,"");
+    }
+    if (type === "wifi") {
+      const ssid = $("qrSsid").value.trim();
+      if (!ssid) throw Error("Enter your Wi-Fi network name.");
+      const enc = $("qrEncryption").value;
+      const pass = $("qrWifiPass").value;
+      if (enc !== "nopass" && !pass) throw Error("Enter the Wi-Fi password, or select No password for an open network.");
+      const esc = value => String(value).replace(/([\\;,:\"])/g,"\\$1");
+      const hidden = $("qrWifiHidden").checked ? "true" : "false";
+      return "WIFI:T:" + enc + ";S:" + esc(ssid) + ";P:" + esc(pass) + ";H:" + hidden + ";;";
+    }
+    const name = $("qrName").value.trim();
+    if (!name) throw Error("Enter your full name for the vCard.");
+    const lines = ["BEGIN:VCARD","VERSION:3.0","FN:" + vcardEscape(name)];
+    const phone = $("qrVPhone").value.trim(), email = $("qrEmail").value.trim();
+    const org = $("qrOrg").value.trim(), title = $("qrTitle").value.trim();
+    const website = $("qrWebsite").value.trim(), address = $("qrAddress").value.trim();
+    if (phone) lines.push("TEL;TYPE=CELL:" + vcardEscape(phone));
+    if (email) lines.push("EMAIL:" + vcardEscape(email));
+    if (org) lines.push("ORG:" + vcardEscape(org));
+    if (title) lines.push("TITLE:" + vcardEscape(title));
+    if (website) {
+      let parsed; try { parsed = new URL(website); } catch { throw Error("Enter a valid website URL for your vCard, including https://."); }
+      if (!["http:","https:"].includes(parsed.protocol)) throw Error("The vCard website must start with http:// or https://.");
+      lines.push("URL:" + vcardEscape(parsed.href));
+    }
+    if (address) lines.push("ADR;TYPE=WORK:;;" + vcardEscape(address) + ";;;;");
+    lines.push("END:VCARD");
+    return lines.join("\r\n");
+  }
+  function generateQr() {
+    if (!window.QRCode) { alert("QR library is still loading. Please try again in a moment."); return; }
+    let payload;
+    try { payload = qrPayload(); } catch (err) { alert(err.message); return; }
+    $("qrcode").innerHTML = "";
+    try {
+      const scratch=document.createElement("div");
+      qrInstance=new QRCode(scratch,{text:payload,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
+      const model=qrInstance._oQRCode,n=model.getModuleCount();
+      const canvas=document.createElement("canvas");canvas.width=canvas.height=(n+8)*Math.ceil(1024/(n+8));
+      canvas.style.cssText="width:220px;max-width:100%;height:auto;image-rendering:pixelated";
+      const ctx=canvas.getContext("2d"),step=canvas.width/(n+8);
+      ctx.fillStyle=$("qrLight").value;ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle=$("qrDark").value;
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(model.isDark(r,c))ctx.fillRect((c+4)*step,(r+4)*step,step,step);
+      canvas.dataset.modules=String(n+8);$("qrcode").appendChild(canvas);
+    } catch(err){qrInstance=null;alert("Could not generate QR code: "+err.message);return;}
+    requestAnimationFrame(() => requestAnimationFrame(() => refreshMockups(false)));
+  }
+  $("qrType").addEventListener("change", renderQrFields);
+  $("makeQr").addEventListener("click", generateQr);
+  $("resetQr").addEventListener("click", () => { $("qrType").value="url"; $("qrDark").value="#172033"; $("qrLight").value="#ffffff"; renderQrFields(); $("qrcode").innerHTML=""; ["shirtMockup","capMockup","mugMockup"].forEach(id=>{const c=$(id),ctx=c.getContext("2d");c.dataset.ready="";ctx.fillStyle=$("mockupBg").value;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#667085";ctx.font="600 24px system-ui";ctx.textAlign="center";ctx.fillText("Generate a QR code above",350,300);}); });
+  $("downloadQr").addEventListener("click", () => {
+    const canvas = $("qrcode").querySelector("canvas");
+    const img = $("qrcode").querySelector("img");
+    const url = canvas ? canvas.toDataURL("image/png") : img ? img.src : "";
+    if (!url) { alert("Generate a QR code first."); return; }
+    const a = document.createElement("a"); a.href=url; a.download="alltoolzone-qr-code.png"; a.click();
+  });
+  renderQrFields();
+
+  // QR merchandise mockups: draw product illustrations and place the exact QR generated above.
+  function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+  function getQrCanvas(){
+    const node=$("qrcode").querySelector("canvas");
+    if(node) return node;
+    const img=$("qrcode").querySelector("img");
+    if(img && img.complete){const c=document.createElement("canvas");c.width=img.naturalWidth||220;c.height=img.naturalHeight||220;c.getContext("2d").drawImage(img,0,0);return c;}
+    return null;
+  }
+  function drawMockup(id,kind,qr){
+    const canvas=$(id),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+    const bg=$("mockupBg").value, product=$("mockupColor").value, size=Number($("mockupQrSize").value)/100;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    const shadow=()=>{ctx.shadowColor="rgba(24,35,60,.20)";ctx.shadowBlur=24;ctx.shadowOffsetY=14;};
+    const noShadow=()=>{ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;};
+    if(kind==="shirt"){
+      shadow();ctx.fillStyle=product;ctx.beginPath();ctx.moveTo(245,105);ctx.lineTo(175,135);ctx.lineTo(75,225);ctx.lineTo(145,310);ctx.lineTo(205,265);ctx.lineTo(205,510);ctx.quadraticCurveTo(350,540,495,510);ctx.lineTo(495,265);ctx.lineTo(555,310);ctx.lineTo(625,225);ctx.lineTo(525,135);ctx.lineTo(455,105);ctx.quadraticCurveTo(350,165,245,105);ctx.closePath();ctx.fill();noShadow();
+      ctx.fillStyle="rgba(0,0,0,.10)";ctx.beginPath();ctx.ellipse(350,113,72,29,0,0,Math.PI);ctx.fill();
+      ctx.strokeStyle="rgba(0,0,0,.12)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(205,265);ctx.lineTo(205,500);ctx.moveTo(495,265);ctx.lineTo(495,500);ctx.stroke();
+      const q=Math.min(180,Math.round(330*size)); placeQr(ctx,qr,350-q/2,300-q/2,q);
+    } else if(kind==="cap"){
+      shadow();ctx.fillStyle=product;ctx.beginPath();ctx.moveTo(155,345);ctx.quadraticCurveTo(145,145,350,105);ctx.quadraticCurveTo(555,145,545,345);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(155,330);ctx.quadraticCurveTo(340,300,545,330);ctx.quadraticCurveTo(610,400,455,425);ctx.quadraticCurveTo(260,445,155,330);ctx.fill();noShadow();
+      ctx.strokeStyle="rgba(0,0,0,.14)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(350,125);ctx.lineTo(350,315);ctx.stroke();
+      const q=Math.min(150,Math.round(280*size));placeQr(ctx,qr,350-q/2,240-q/2,q);
+    } else {
+      // Classic ceramic coffee mug: a clear C-shaped handle behind the body.
+      ctx.save();ctx.strokeStyle=shadeColor(product,-22);ctx.lineWidth=42;ctx.beginPath();ctx.ellipse(555,315,86,108,0,-Math.PI*.48,Math.PI*.48);ctx.stroke();
+      ctx.strokeStyle=shadeColor(product,12);ctx.lineWidth=13;ctx.beginPath();ctx.ellipse(555,315,86,108,0,-Math.PI*.48,Math.PI*.48);ctx.stroke();ctx.restore();
+      shadow();ctx.fillStyle=product;roundedRect(ctx,145,155,390,330,42);ctx.fill();noShadow();
+      // Rounded rim and subtle ceramic shading.
+      ctx.fillStyle=shadeColor(product,-8);ctx.beginPath();ctx.ellipse(340,160,195,34,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(178,205);ctx.quadraticCurveTo(168,315,180,420);ctx.stroke();
+      ctx.fillStyle="rgba(0,0,0,.08)";ctx.beginPath();ctx.ellipse(340,485,178,23,0,0,Math.PI);ctx.fill();
+      const q=Math.min(170,Math.round(300*size));placeQr(ctx,qr,340-q/2,315-q/2,q);
+    }
+    canvas.dataset.ready="1";
+    // subtle product caption
+    ctx.fillStyle="rgba(30,41,59,.55)";ctx.font="600 17px system-ui";ctx.textAlign="center";ctx.fillText("ALLTOOLZONE • QR MOCKUP",350,570);
+  }
+  function placeQr(ctx,qr,x,y,size){
+    if(!qr) return;
+    ctx.save();ctx.fillStyle="#ffffff";ctx.shadowColor="rgba(0,0,0,.14)";ctx.shadowBlur=12;ctx.fillRect(x-9,y-9,size+18,size+18);ctx.shadowColor="transparent";const modules=Number(qr.dataset.modules)||1;const step=Math.max(3,Math.floor(size/modules));const exact=modules*step;ctx.imageSmoothingEnabled=false;ctx.drawImage(qr,Math.round(x+(size-exact)/2),Math.round(y+(size-exact)/2),exact,exact);ctx.restore();
+  }
+  function shadeColor(hex,percent){const n=parseInt(hex.slice(1),16),t=percent<0?0:255,p=Math.abs(percent)/100,R=n>>16,G=n>>8&255,B=n&255;return "rgb("+Math.round((t-R)*p+R)+","+Math.round((t-G)*p+G)+","+Math.round((t-B)*p+B)+")";}
+  function refreshMockups(showMessage=false){
+    const qr=getQrCanvas();
+    if(!qr){if(showMessage)alert("Please generate a QR code above to see product mockup previews.");return false;}
+    drawMockup("shirtMockup","shirt",qr);drawMockup("capMockup","cap",qr);drawMockup("mugMockup","mug",qr);
+    return true;
+  }
+  $("mockupQrSize").addEventListener("input",()=>{ $("mockupQrSizeValue").textContent=$("mockupQrSize").value+"%"; refreshMockups(false); });
+  $("mockupColor").addEventListener("input",()=>refreshMockups(false));$("mockupBg").addEventListener("change",()=>refreshMockups(false));
+  document.querySelectorAll("[data-download-mockup]").forEach(btn=>btn.addEventListener("click",()=>{
+    const id=btn.dataset.downloadMockup;const canvas=$(id);
+    if(!canvas.dataset.ready && !refreshMockups(true))return;
+    const link=document.createElement("a");link.download="alltoolzone-"+id.replace("Mockup","")+"-qr-mockup.png";link.href=canvas.toDataURL("image/png");link.click();
+  }));
+  // Initial attractive mockup placeholders
+  ["shirtMockup","capMockup","mugMockup"].forEach(id=>{const c=$(id).getContext("2d");c.fillStyle=$("mockupBg").value;c.fillRect(0,0,700,600);c.fillStyle="#667085";c.font="600 24px system-ui";c.textAlign="center";c.fillText("Generate a QR code to preview",350,300);});
+
+  </script><footer class="atz-footer">AllToolZone · Smart Tools. Simple Solutions.</footer></body></html>
